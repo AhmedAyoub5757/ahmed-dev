@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TransitionProvider>
           <ScribbleOverlay />
           <Nav />
-          <main className="pt-16">{children}</main>
+          <main>{children}</main>
         </TransitionProvider>
       </body>
     </html>
