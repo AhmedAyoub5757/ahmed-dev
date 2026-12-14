@@ -18,6 +18,12 @@
   /* Weights — exactly 2, site-wide */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
+
+    /* Aliases so shadcn-convention components inherit our palette automatically */
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-ink);
+  --color-border: var(--color-hairline);
+  --color-muted-foreground: var(--color-muted);
 }
 
 @theme inline {
@@ -35,6 +41,8 @@
   --text-display: var(--text-display);
   --text-heading: var(--text-heading);
   --text-body: var(--text-body);
+
+  --font-sans: var(--font-body);
 }
 
 body {
