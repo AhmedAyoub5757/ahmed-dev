@@ -1,12 +1,10 @@
 import localFont from "next/font/local";
 
 export const switzer = localFont({
-  src: [
-    { path: "./fonts/Switzer-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Switzer-Medium.woff2", weight: "500", style: "normal" },
-  ],
+  src: "./fonts/Switzer-Variable.woff2",
   variable: "--font-switzer",
   display: "swap",
+  weight: "400 600",
 });
 
 export const clashDisplay = localFont({

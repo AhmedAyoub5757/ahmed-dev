@@ -1,25 +1,22 @@
 "use client";
 
-import { AnchorHTMLAttributes } from "react";
+import { AnchorHTMLAttributes, forwardRef } from "react";
 import { useTransition } from "./TransitionProvider";
 
-export function TransitionLink({
-  href,
-  children,
-  className,
-  external,
-  ...rest
-}: {
-  href: string;
-  children: React.ReactNode;
-  className?: string;
-  external?: boolean;
-} & AnchorHTMLAttributes<HTMLAnchorElement>) {
+export const TransitionLink = forwardRef<
+  HTMLAnchorElement,
+  {
+    href: string;
+    children: React.ReactNode;
+    className?: string;
+    external?: boolean;
+  } & AnchorHTMLAttributes<HTMLAnchorElement>
+>(function TransitionLink({ href, children, className, external, ...rest }, ref) {
   const { go } = useTransition();
 
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={className} {...rest}>
+      <a ref={ref} href={href} target="_blank" rel="noopener noreferrer" className={className} {...rest}>
         {children}
       </a>
     );
@@ -27,6 +24,7 @@ export function TransitionLink({
 
   return (
     <a
+      ref={ref}
       href={href}
       className={className}
       onClick={(e) => {
@@ -38,4 +36,4 @@ export function TransitionLink({
       {children}
     </a>
   );
-}
+});
