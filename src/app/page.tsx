@@ -1,11 +1,12 @@
-import HelixRibbonHero from "@/components/ui/helix-ribbon-hero"
-import { CapabilityRows } from "@/components/CapabilityRows"
-import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer"
-import { ActivitySkyline } from "@/components/ActivitySkyline"
-import { getGithubContributions } from "@/lib/github"
+import HelixRibbonHero from "@/components/ui/helix-ribbon-hero";
+import { CapabilityRows } from "@/components/CapabilityRows";
+import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer";
+import { ActivitySkyline } from "@/components/ActivitySkyline";
+import { getGithubContributions } from "@/lib/github";
+import { ToolsSection } from "@/components/ToolsSection";
 
 export default async function Home() {
-  const contributions = await getGithubContributions("AhmedAyoub5757")
+  const contributions = await getGithubContributions("AhmedAyoub5757");
 
   return (
     <>
@@ -13,7 +14,7 @@ export default async function Home() {
       <CapabilityRows />
       <SelectedWorkExplorer />
       <ActivitySkyline data={contributions ?? undefined} />
-      {/* Inline contact form comes next */}
+      <ToolsSection />
     </>
-  )
+  );
 }
