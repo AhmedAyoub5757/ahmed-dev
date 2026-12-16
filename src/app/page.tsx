@@ -3,7 +3,7 @@ import { CapabilityRows } from "@/components/CapabilityRows";
 import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer";
 import { ActivitySkyline } from "@/components/ActivitySkyline";
 import { getGithubContributions } from "@/lib/github";
-import { ToolsSection } from "@/components/ToolsSection";
+import { ToolsWheelSection } from "@/components/ToolsWheelSection"
 
 export default async function Home() {
   const contributions = await getGithubContributions("AhmedAyoub5757");
@@ -14,7 +14,7 @@ export default async function Home() {
       <CapabilityRows />
       <SelectedWorkExplorer />
       <ActivitySkyline data={contributions ?? undefined} />
-      <ToolsSection />
+      <ToolsWheelSection />
     </>
   );
 }
