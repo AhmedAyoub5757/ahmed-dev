@@ -4,7 +4,7 @@ import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer";
 import { ActivitySkyline } from "@/components/ActivitySkyline";
 import { getGithubContributions } from "@/lib/github";
 import { ToolsWheelSection } from "@/components/ToolsWheelSection"
-import { PushpinTearFooter } from "@/components/ui/pushpin-tear-footer";
+import { Footer } from "@/components/Footer"
 
 export default async function Home() {
   const contributions = await getGithubContributions("AhmedAyoub5757");
@@ -16,7 +16,7 @@ export default async function Home() {
       <SelectedWorkExplorer />
       <ActivitySkyline data={contributions ?? undefined} />
       <ToolsWheelSection />
-      <PushpinTearFooter />
+      <Footer />
     </>
   );
 }
