@@ -80,3 +80,11 @@ h1, h2, h3, .heading {
 .cursor-blink {
   animation: cursor-blink 1s steps(1) infinite;
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

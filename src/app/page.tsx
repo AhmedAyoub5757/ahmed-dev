@@ -4,6 +4,7 @@ import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer";
 import { ActivitySkyline } from "@/components/ActivitySkyline";
 import { getGithubContributions } from "@/lib/github";
 import { ToolsWheelSection } from "@/components/ToolsWheelSection"
+import { WritingRail } from "@/components/WritingRail"
 import { Footer } from "@/components/Footer"
 
 export default async function Home() {
@@ -16,6 +17,7 @@ export default async function Home() {
       <SelectedWorkExplorer />
       <ActivitySkyline data={contributions ?? undefined} />
       <ToolsWheelSection />
+      <WritingRail />
       <Footer />
     </>
   );
