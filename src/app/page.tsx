@@ -1,10 +1,11 @@
 import HelixRibbonHero from "@/components/ui/helix-ribbon-hero";
-import { CapabilityRows } from "@/components/CapabilityRows";
+import { ServicesStory } from "@/components/ServicesStory"
+import { HowIShip } from "@/components/HowIShip"
 import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer";
 import { ActivitySkyline } from "@/components/ActivitySkyline";
 import { getGithubContributions } from "@/lib/github";
 import { ToolsWheelSection } from "@/components/ToolsWheelSection"
-import { WritingRail } from "@/components/WritingRail"
+import { WritingStory } from "@/components/WritingStory"
 import { Footer } from "@/components/Footer"
 
 export default async function Home() {
@@ -13,11 +14,12 @@ export default async function Home() {
   return (
     <>
       <HelixRibbonHero />
-      <CapabilityRows />
+      <ServicesStory />
+      <HowIShip />
       <SelectedWorkExplorer />
       <ActivitySkyline data={contributions ?? undefined} />
       <ToolsWheelSection />
-      <WritingRail />
+      <WritingStory />
       <Footer />
     </>
   );
