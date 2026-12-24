@@ -1,362 +1,177 @@
 "use client";
 
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent,
-  type UIEvent,
-} from "react";
-import { CATEGORY_LABELS, PROJECTS } from "@/lib/projects";
+import { useEffect, useState } from "react";
+import GlassFolder, {
+  type ArtRecipe,
+  type FolderFile,
+} from "@/components/ui/glass-folder-cards";
+import ArrowFillButton from "@/components/ui/arrow-fill-button";
+import { PROJECTS, type ProjectCategory } from "@/lib/projects";
 
-const TUNNEL_ROWS = 5;
-const TABLET_ROWS = 3;
-const COLUMNS = Math.ceil(PROJECTS.length / TUNNEL_ROWS);
-const TABLET_COLUMNS = Math.ceil(PROJECTS.length / TABLET_ROWS);
-const FOCUS_START = 0.45;
-const FOCUS_END = 0.8;
-const SECTION_SCROLL_VH = 500;
-
-const SCREENSHOT_POOL = [
-  ...PROJECTS.filter((project) => project.hasImage).map((project) => project.image),
-  "/work/other/mycomm.png",
-  "/work/other/nordhouse.png",
-  "/work/other/scoopsy.png",
+// On-brand art: every recipe draws from navy / rust / paper / ink only.
+const BRAND_RECIPES: ArtRecipe[] = [
+  {
+    style: "marble",
+    colors: ["#0a0e1a", "#102c77", "#2d4a94", "#c8743a", "#f7f6f2"],
+    scale: 0.72,
+    warp: 3.0,
+    angle: -0.5,
+    gloss: 0.45,
+    veins: 0.4,
+  },
+  {
+    style: "streak",
+    colors: ["#f7f6f2", "#dfe3ee", "#2d4a94", "#102c77", "#0a0e1a"],
+    scale: 0.68,
+    warp: 1.5,
+    angle: 0.3,
+    gloss: 0.2,
+    veins: 0,
+  },
+  {
+    style: "marble",
+    colors: ["#0a0e1a", "#102c77", "#c8743a", "#e0a06c", "#f7f6f2"],
+    scale: 0.8,
+    warp: 3.6,
+    angle: 1.1,
+    gloss: 0.5,
+    veins: 0.55,
+  },
+  {
+    style: "marble",
+    colors: ["#102c77", "#0a0e1a", "#2d4a94", "#6b7280", "#f7f6f2"],
+    scale: 0.65,
+    warp: 2.8,
+    angle: -1.2,
+    gloss: 0.4,
+    veins: 0.3,
+  },
+  {
+    style: "streak",
+    colors: ["#0a0e1a", "#102c77", "#c8743a", "#f7f6f2"],
+    scale: 0.75,
+    warp: 1.8,
+    angle: 2.0,
+    gloss: 0.3,
+    veins: 0,
+  },
 ];
 
-const projectsWithScreenshots = PROJECTS.map((project, index) => ({
-  ...project,
-  displayImage: project.hasImage
-    ? project.image
-    : SCREENSHOT_POOL[index % SCREENSHOT_POOL.length],
-}));
+type FolderDef = {
+  category: ProjectCategory;
+  label: string;
+  tone: "light" | "dark";
+  labelPlacement: "bottom-left" | "top-left" | "top-right";
+};
 
-type GalleryPhase = "opening" | "fill" | "spotlight" | "exit";
+const FOLDER_ORDER: FolderDef[] = [
+  {
+    category: "frontend-motion",
+    label: "Frontend & Motion",
+    tone: "light",
+    labelPlacement: "bottom-left",
+  },
+  {
+    category: "full-stack-platforms",
+    label: "Full-Stack Platforms",
+    tone: "dark",
+    labelPlacement: "top-right",
+  },
+  {
+    category: "php-laravel",
+    label: "PHP & Laravel",
+    tone: "light",
+    labelPlacement: "top-left",
+  },
+  {
+    category: "wordpress-cms",
+    label: "WordPress & CMS",
+    tone: "light",
+    labelPlacement: "bottom-left",
+  },
+  {
+    category: "systems-engineering",
+    label: "Systems & Engineering",
+    tone: "dark",
+    labelPlacement: "top-left",
+  },
+];
 
-function rowOffset(row: number, rows: number) {
-  return `${(row - (rows - 1) / 2) * 158}px`;
-}
-
-function cardAngle(column: number, columns: number, spacing: number, stagger: number) {
-  return `${(column - (columns - 1) / 2) * spacing + stagger}rad`;
+function useFolderWidth() {
+  const [width, setWidth] = useState(300);
+  useEffect(() => {
+    const update = () => {
+      const w = window.innerWidth;
+      if (w < 480) setWidth(220);
+      else if (w < 768) setWidth(260);
+      else if (w < 1024) setWidth(300);
+      else setWidth(340);
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return width;
 }
 
 export function SelectedWorkExplorer() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const mobileTrackRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [phase, setPhase] = useState<GalleryPhase>("opening");
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
-  });
-
-  const wallScale = useTransform(
-    scrollYProgress,
-    [0, 0.25, FOCUS_START, FOCUS_END, 1],
-    [0.78, 0.88, 1.05, 0.98, 0.58],
-  );
-  const wallTilt = useTransform(
-    scrollYProgress,
-    [0, 0.25, FOCUS_START, FOCUS_END, 1],
-    [-1, -2, 2, 0, -13],
-  );
-  const introOpacity = useTransform(scrollYProgress, [0, 0.08, 0.2, 0.28], [0, 1, 1, 0]);
-  const indexOpacity = useTransform(scrollYProgress, [0.38, 0.46, 0.78, 0.84], [0, 1, 1, 0]);
-  const captionOpacity = useTransform(scrollYProgress, [0.43, 0.48, 0.78, 0.83], [0, 1, 1, 0]);
-  const pointerX = useSpring(0, { stiffness: 100, damping: 24 });
-  const pointerY = useSpring(0, { stiffness: 100, damping: 24 });
-  const activeProject = projectsWithScreenshots[activeIndex];
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setReducedMotion(preference.matches);
-    updatePreference();
-    preference.addEventListener("change", updatePreference);
-    return () => preference.removeEventListener("change", updatePreference);
-  }, []);
-
-  useMotionValueEvent(scrollYProgress, "change", (progress) => {
-    if (reducedMotion) return;
-
-    if (progress < 0.25) setPhase("opening");
-    else if (progress < FOCUS_START) setPhase("fill");
-    else if (progress < FOCUS_END) setPhase("spotlight");
-    else setPhase("exit");
-
-    if (progress >= FOCUS_START && progress < FOCUS_END) {
-      const step = Math.min(
-        PROJECTS.length - 1,
-        Math.floor(((progress - FOCUS_START) / (FOCUS_END - FOCUS_START)) * PROJECTS.length),
-      );
-      setActiveIndex((current) => (current === step ? current : step));
-    }
-  });
-
-  const jumpToProject = useCallback(
-    (index: number) => {
-      setActiveIndex(index);
-      if (window.matchMedia("(max-width: 767px)").matches) {
-        const track = mobileTrackRef.current;
-        if (track) {
-          const stride = track.clientWidth * 0.84 + 16;
-          track.scrollTo({
-            left: index * stride,
-            behavior: reducedMotion ? "auto" : "smooth",
-          });
-        }
-        return;
-      }
-
-      const section = sectionRef.current;
-      if (!section) return;
-      const targetProgress =
-        FOCUS_START + ((index + 0.5) / PROJECTS.length) * (FOCUS_END - FOCUS_START);
-      const scrollRange = Math.max(0, section.offsetHeight - window.innerHeight);
-      const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({
-        top: sectionTop + scrollRange * targetProgress,
-        behavior: reducedMotion ? "auto" : "smooth",
-      });
-    },
-    [reducedMotion],
-  );
-
-  const handleWallPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || event.pointerType !== "mouse") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    pointerX.set(((event.clientY - bounds.top) / bounds.height - 0.5) * -4);
-    pointerY.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 5);
-  };
-
-  const handleProjectCardClick = (index: number) => {
-    if (reducedMotion) {
-      setActiveIndex(index);
-      return;
-    }
-
-    if (
-      !window.matchMedia("(max-width: 767px)").matches &&
-      phase === "spotlight" &&
-      activeIndex === index
-    ) {
-      router.push(`/projects/${projectsWithScreenshots[index].slug}`);
-      return;
-    }
-    jumpToProject(index);
-  };
-
-  const handleMobileTrackScroll = (event: UIEvent<HTMLDivElement>) => {
-    const track = event.currentTarget;
-    const stride = track.clientWidth * 0.84 + 16;
-    const index = Math.max(
-      0,
-      Math.min(PROJECTS.length - 1, Math.round(track.scrollLeft / stride)),
-    );
-    setActiveIndex((current) => (current === index ? current : index));
-  };
+  const width = useFolderWidth();
 
   return (
-    <section
-      ref={sectionRef}
-      className={`card-tunnel${reducedMotion ? " is-reduced-motion" : ""}`}
-      style={{ height: `${SECTION_SCROLL_VH}vh` }}
-      aria-label="Selected projects"
-    >
-      <div
-        className={`card-tunnel__stage${phase === "spotlight" ? " is-spotlight" : ""}`}
-        onPointerMove={handleWallPointerMove}
-        onPointerLeave={() => {
-          pointerX.set(0);
-          pointerY.set(0);
-        }}
-      >
-        <div className="card-tunnel__backdrop" aria-hidden="true" />
-        <div className="card-tunnel__topbar">
-          <div className="card-tunnel__brand">
-            <Image src="/logo.png" alt="" width={22} height={22} />
-            <span>AHMED AYOUB</span>
-          </div>
-          <span className="card-tunnel__top-index">
-            SELECTED WORK&nbsp; / &nbsp;{String(PROJECTS.length).padStart(2, "0")} PROJECTS
-          </span>
-        </div>
+    <section className="mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
+      <div className="mb-14 md:mb-20">
+        <p className="text-body text-muted">(Selected work)</p>
+        <h2 className="mt-2 text-display font-display tracking-tight text-ink">
+          Open a folder
+        </h2>
+      </div>
 
-        <motion.div
-          className="card-tunnel__intro"
-          style={{ opacity: introOpacity }}
-          aria-hidden={phase !== "opening"}
-        >
-          <p className="card-tunnel__eyebrow">A collection in motion</p>
-          <h2>Ideas built<br />to leave a mark.</h2>
-          <p className="card-tunnel__intro-copy">
-            A closer look at digital places, products, and the details between.
-          </p>
-          <span className="card-tunnel__scroll-hint">
-            SCROLL TO EXPLORE <span aria-hidden="true">↓</span>
-          </span>
-        </motion.div>
+      <div className="grid grid-cols-1 items-end justify-items-center gap-x-10 gap-y-20 md:grid-cols-2 xl:grid-cols-3">
+        {FOLDER_ORDER.map((folder, i) => {
+          const projects = PROJECTS.filter(
+            (p) => p.category === folder.category && p.featured,
+          );
+          //   const files: FolderFile[] = projects.map((p) => ({
+          //     name: p.name,
+          //     meta: p.meta,
+          //     image: p.image,
+          //     href: `/projects/${p.slug}`,
+          //   }));
+          const files: FolderFile[] = projects.map((p, idx) =>
+            p.hasImage
+              ? {
+                  name: p.name,
+                  meta: p.meta,
+                  image: p.image,
+                  href: `/projects/${p.slug}`,
+                }
+              : {
+                  name: p.name,
+                  meta: p.meta,
+                  art: BRAND_RECIPES[(i + idx + 1) % BRAND_RECIPES.length],
+                  href: `/projects/${p.slug}`,
+                },
+          );
 
-        <motion.div
-          className="card-tunnel__wall"
-          style={{ scale: wallScale, rotateX: wallTilt, rotateY: pointerY, y: pointerX }}
-          role="group"
-          aria-label="Project gallery"
-        >
-          {projectsWithScreenshots.map((project, index) => {
-            const row = Math.floor(index / COLUMNS);
-            const column = index % COLUMNS;
-            const tabletRow = index % TABLET_ROWS;
-            const tabletColumn = Math.floor(index / TABLET_ROWS);
-            const focused =
-              (phase === "spotlight" || reducedMotion) && activeIndex === index;
-            const cardStyle = {
-              "--wall-angle": cardAngle(column, COLUMNS, 0.34, row % 2 ? 0.12 : -0.12),
-              "--wall-row": rowOffset(row, TUNNEL_ROWS),
-              "--tablet-angle": cardAngle(
-                tabletColumn,
-                TABLET_COLUMNS,
-                0.16,
-                tabletRow % 2 ? 0.08 : -0.08,
-              ),
-              "--tablet-row": rowOffset(tabletRow, TABLET_ROWS),
-            } as CSSProperties;
+          return (
+            <GlassFolder
+              key={folder.category}
+              label={folder.label}
+              tone={folder.tone}
+              labelPlacement={folder.labelPlacement}
+              art={BRAND_RECIPES[i % BRAND_RECIPES.length]}
+              seed={i + 1}
+              action="none"
+              files={files}
+              width={width}
+              appearDelay={i * 120}
+            />
+          );
+        })}
+      </div>
 
-            return (
-              <button
-                className={`card-tunnel__card${focused ? " is-active" : ""}${phase === "spotlight" && !focused ? " is-dimmed" : ""}`}
-                style={cardStyle}
-                key={project.slug}
-                type="button"
-                aria-label={`Focus ${project.name}`}
-                aria-pressed={focused}
-                onClick={() => handleProjectCardClick(index)}
-              >
-                <span className="card-tunnel__card-image">
-                  <Image
-                    src={project.displayImage}
-                    alt=""
-                    fill
-                    sizes="(max-width: 767px) 84vw, (max-width: 1279px) 22vw, 17vw"
-                  />
-                </span>
-                <span className="card-tunnel__card-meta">
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <span>{project.name}</span>
-                </span>
-              </button>
-            );
-          })}
-        </motion.div>
-
-        <motion.nav
-          className="card-tunnel__index"
-          style={{ opacity: indexOpacity }}
-          aria-label="Project index"
-        >
-          <p className="card-tunnel__eyebrow">Inside the tunnel</p>
-          <ol>
-            {projectsWithScreenshots.map((project, index) => (
-              <li key={project.slug}>
-                <button
-                  type="button"
-                  className={activeIndex === index && phase === "spotlight" ? "is-current" : ""}
-                  aria-current={activeIndex === index && phase === "spotlight" ? "true" : undefined}
-                  onClick={() => handleProjectCardClick(index)}
-                >
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <span>{project.name}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </motion.nav>
-
-        <motion.div className="card-tunnel__caption" style={{ opacity: captionOpacity }}>
-          <p className="card-tunnel__eyebrow">
-            LOOK {String(activeIndex + 1).padStart(2, "0")}
-            <span aria-hidden="true">&nbsp; / &nbsp;</span>
-            {CATEGORY_LABELS[activeProject.category]}
-          </p>
-          <h3>{activeProject.name}</h3>
-          <p className="card-tunnel__description">{activeProject.description}</p>
-          <div className="card-tunnel__actions">
-            <a href={`/projects/${activeProject.slug}`}>
-              Step inside <span aria-hidden="true">↗</span>
-            </a>
-            {activeProject.url && (
-              <a href={activeProject.url} target="_blank" rel="noreferrer">
-                Open live site <span aria-hidden="true">↗</span>
-              </a>
-            )}
-          </div>
-        </motion.div>
-
-        <p className="card-tunnel__counter" aria-live="polite">
-          {String(activeIndex + 1).padStart(2, "0")}
-          <span> / {String(PROJECTS.length).padStart(2, "0")}</span>
-        </p>
-
-        <div className="card-tunnel__mobile">
-          <div
-            ref={mobileTrackRef}
-            className="card-tunnel__mobile-track"
-            onScroll={handleMobileTrackScroll}
-            role="region"
-            aria-label="Swipe through projects"
-          >
-            {projectsWithScreenshots.map((project, index) => (
-              <button
-                key={project.slug}
-                type="button"
-                data-mobile-index={index}
-                className={`card-tunnel__mobile-card${activeIndex === index ? " is-active" : ""}`}
-                onClick={() => setActiveIndex(index)}
-                aria-label={`Select ${project.name}`}
-                aria-pressed={activeIndex === index}
-              >
-                <span className="card-tunnel__mobile-image">
-                  <Image src={project.displayImage} alt="" fill sizes="84vw" />
-                </span>
-                <span className="card-tunnel__mobile-copy">
-                  <span className="card-tunnel__eyebrow">
-                    LOOK {String(index + 1).padStart(2, "0")}
-                    <span aria-hidden="true">&nbsp; / &nbsp;</span>
-                    {CATEGORY_LABELS[project.category]}
-                  </span>
-                  <strong>{project.name}</strong>
-                  <span>{project.description}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="card-tunnel__mobile-footer">
-            <span>{String(activeIndex + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")}</span>
-            <div className="card-tunnel__actions">
-              <a href={`/projects/${activeProject.slug}`}>
-                Step inside <span aria-hidden="true">↗</span>
-              </a>
-              {activeProject.url && (
-                <a href={activeProject.url} target="_blank" rel="noreferrer">
-                  Live site <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
+      <div className="mt-16 flex justify-center md:mt-20">
+        <ArrowFillButton btnText="Browse all projects" href="/projects" />
       </div>
     </section>
   );
