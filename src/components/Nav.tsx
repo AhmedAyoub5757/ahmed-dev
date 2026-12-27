@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Menu as MenuIcon, X } from "lucide-react";
@@ -120,8 +119,11 @@ export function Nav() {
   const renderLink = (link: MegaLink, className: string) => {
     const content = (
       <>
-        <span>{link.label}</span>
-        <ArrowUpRight size={15} strokeWidth={1.7} aria-hidden="true" />
+        <span className="site-nav__link-index">
+          {String(ALL_LINKS.indexOf(link) + 1).padStart(2, "0")}
+        </span>
+        <span className="site-nav__link-label">{link.label}</span>
+        <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" />
       </>
     );
 
@@ -157,34 +159,29 @@ export function Nav() {
       }}
     >
       <div className="site-nav__bar">
-        <TransitionLink
-          href="/"
-          className="site-nav__brand"
-          aria-label="Ahmed Ayoub home"
-          onClick={() => setOpen(false)}
+        <button
+          type="button"
+          className="site-nav__toggle"
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-expanded={open}
+          aria-controls="site-mega-menu"
+          onClick={() => setOpen((value) => !value)}
         >
-          <Image src="/logo.png" alt="" width={34} height={34} />
-          <span>
-            AHMED <b>AYOUB</b>
+          <span className="site-nav__toggle-label">{open ? "Close" : "Menu"}</span>
+          <span className="site-nav__toggle-icon" aria-hidden="true">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={open ? "close" : "open"}
+                initial={prefersReducedMotion ? false : { opacity: 0, rotate: -45, scale: 0.7 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.22 }}
+              >
+                {open ? <X size={17} /> : <MenuIcon size={17} />}
+              </motion.span>
+            </AnimatePresence>
           </span>
-        </TransitionLink>
-
-        <div className="site-nav__actions">
-          <span className="site-nav__availability">
-            <i aria-hidden="true" />
-            Available for projects
-          </span>
-          <button
-            type="button"
-            className="site-nav__toggle"
-            aria-expanded={open}
-            aria-controls="site-mega-menu"
-            onClick={() => setOpen((value) => !value)}
-          >
-            <span>{open ? "Close" : "Explore"}</span>
-            {open ? <X size={17} aria-hidden="true" /> : <MenuIcon size={17} aria-hidden="true" />}
-          </button>
-        </div>
+        </button>
       </div>
 
       <AnimatePresence>
@@ -194,21 +191,17 @@ export function Nav() {
             className="site-nav__panel"
             role="region"
             aria-label="Explore the site"
-            initial={
-              prefersReducedMotion
-                ? false
-                : { opacity: 0, y: -16, clipPath: "inset(0 0 100% 0 round 0 0 1.2rem 1.2rem)" }
-            }
-            animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0 round 0 0 1.2rem 1.2rem)" }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 28, scale: 0.97, rotateX: -5 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: -10, clipPath: "inset(0 0 100% 0 round 0 0 1.2rem 1.2rem)" }
+                : { opacity: 0, y: 14, scale: 0.985, rotateX: 2 }
             }
             transition={
               prefersReducedMotion
                 ? { duration: 0.01 }
-                : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
             }
           >
             <div className="site-nav__panel-inner">
@@ -217,47 +210,57 @@ export function Nav() {
                   <motion.div
                     key={activeLink.id}
                     className="site-nav__preview-image"
-                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.035 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.06, filter: "blur(8px)" }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
-                    transition={prefersReducedMotion ? { duration: 0.01 } : { duration: 0.28, ease: "easeOut" }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, filter: "blur(5px)" }}
+                    transition={prefersReducedMotion ? { duration: 0.01 } : { duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <Image
-                      src={activeLink.preview}
-                      alt=""
-                      fill
-                      sizes="(max-width: 767px) 90vw, 35vw"
-                      priority
+                    <span
+                      className="site-nav__preview-art"
+                      style={{ backgroundImage: `url("${activeLink.preview}")` }}
+                      aria-hidden="true"
                     />
+                    <span className="site-nav__preview-shade" aria-hidden="true" />
                     <span className="site-nav__preview-index">
                       {(ALL_LINKS.indexOf(activeLink) + 1).toString().padStart(2, "0")}
                       <span> / {ALL_LINKS.length.toString().padStart(2, "0")}</span>
                     </span>
+                    <span className="site-nav__preview-caption">
+                      <span className="site-nav__eyebrow">Now previewing</span>
+                      <strong>{activeLink.label}</strong>
+                    </span>
                   </motion.div>
                 </AnimatePresence>
                 <div className="site-nav__preview-copy">
-                  <p className="site-nav__eyebrow">Take a closer look</p>
-                  <h2>{activeLink.label}</h2>
                   <p>{activeLink.description}</p>
+                  <span className="site-nav__preview-rule" aria-hidden="true" />
                 </div>
               </div>
 
               <div className="site-nav__groups">
                 {GROUPS.map((group, groupIndex) => (
-                  <section key={group.title} className="site-nav__group">
-                    <p className="site-nav__eyebrow">
-                      {String(groupIndex + 1).padStart(2, "0")} / {group.title}
-                    </p>
+                  <motion.section
+                    key={group.title}
+                    className="site-nav__group"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0.01 }
+                        : { duration: 0.55, delay: 0.12 + groupIndex * 0.09, ease: [0.22, 1, 0.36, 1] }
+                    }
+                  >
+                    <p className="site-nav__eyebrow">{group.title}</p>
                     <ul>
                       {group.links.map((link, index) => (
                         <motion.li
                           key={link.id}
-                          initial={prefersReducedMotion ? false : { opacity: 0, x: -8 }}
+                          initial={prefersReducedMotion ? false : { opacity: 0, x: -14 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={
                             prefersReducedMotion
                               ? { duration: 0.01 }
-                              : { duration: 0.3, delay: 0.08 + index * 0.045 }
+                              : { duration: 0.4, delay: 0.2 + groupIndex * 0.09 + index * 0.06, ease: [0.22, 1, 0.36, 1] }
                           }
                           onMouseEnter={() => setActiveLink(link)}
                           onFocus={() => setActiveLink(link)}
@@ -269,13 +272,13 @@ export function Nav() {
                         </motion.li>
                       ))}
                     </ul>
-                  </section>
+                  </motion.section>
                 ))}
               </div>
             </div>
             <div className="site-nav__panel-footer">
-              <span>Thoughtful products. Built to hold up.</span>
-              <span>Scroll to explore <b aria-hidden="true">↓</b></span>
+              <span>Navigation / {ALL_LINKS.length.toString().padStart(2, "0")} destinations</span>
+              <span>Use the links to explore <span aria-hidden="true">↗</span></span>
             </div>
           </motion.div>
         )}

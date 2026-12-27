@@ -10,19 +10,16 @@ function Divider() {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-body font-medium uppercase tracking-[0.2em] opacity-80">{children}</p>
+    <p className="services-story__eyebrow text-body font-medium uppercase tracking-[0.2em] opacity-80">
+      {children}
+    </p>
   );
 }
 
 function Headline({ lines }: { lines: string[] }) {
   return (
-    <h2 className="heading text-display font-display uppercase leading-[0.85]">
-      {lines.map((line, i) => (
-        <React.Fragment key={`${line}-${i}`}>
-          {i > 0 && <br />}
-          {line}
-        </React.Fragment>
-      ))}
+    <h2 className="services-story__headline heading text-display font-display uppercase leading-[0.85]">
+      {lines.join(" ")}
     </h2>
   );
 }
@@ -49,7 +46,9 @@ function FeatureRow({
     <div className="grid grid-cols-1 gap-x-[3vw] gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
-          <p className="mb-2 text-body font-medium uppercase tracking-wider">{item.label}</p>
+          <p className="services-story__feature-label mb-2 text-body font-medium uppercase tracking-wider">
+            {item.label}
+          </p>
           <p className="text-body leading-relaxed opacity-75">{item.body}</p>
         </div>
       ))}

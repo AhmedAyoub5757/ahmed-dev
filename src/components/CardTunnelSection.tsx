@@ -217,10 +217,10 @@ export function CardTunnelSection() {
           <p className="card-tunnel__intro-copy">
             A closer look at digital places, products, and the details between.
           </p>
-          <a className="card-tunnel__skip" href="#activity">
-            Skip this experience <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
         </motion.div>
+        <a className="card-tunnel__skip" href="#activity">
+          Skip this experience <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
 
         <motion.div
           className="card-tunnel__wall"
