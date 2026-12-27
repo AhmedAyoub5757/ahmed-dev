@@ -46,9 +46,9 @@ function FeatureRow({
   items: { label: string; body: string }[];
 }) {
   return (
-    <div className="flex flex-wrap gap-[3vw]">
+    <div className="grid grid-cols-1 gap-x-[3vw] gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <div key={item.label} className="min-w-[180px] flex-1">
+        <div key={item.label} className="min-w-0">
           <p className="mb-2 text-body font-medium uppercase tracking-wider">{item.label}</p>
           <p className="text-body leading-relaxed opacity-75">{item.body}</p>
         </div>
@@ -66,6 +66,7 @@ export function ServicesStory() {
     <FlowArt aria-label="What I do">
       {/* 01 — Intro */}
       <FlowSection
+        id="services"
         aria-label="Intro"
         style={{ backgroundColor: "var(--color-ink)", color: "var(--color-paper)" }}
       >
@@ -153,7 +154,7 @@ export function ServicesStory() {
       >
         <Eyebrow>04 — CMS & e-commerce</Eyebrow>
         <Divider />
-        <Headline lines={["CONTENT.", "COMMERCE.", "CONTROL."]} />
+        <Headline lines={["CONTENT. COMMERCE.", "CONTROL."]} />
         <Divider />
         <Statement>
           WordPress and WooCommerce for teams who need to manage their own
@@ -229,7 +230,7 @@ export function ServicesStory() {
         </Statement>
         <div className="mt-auto">
           <ArrowFillButton
-            label="Browse all projects"
+            btnText="Browse all projects"
             href="/projects"
             bgColor="var(--color-paper)"
             textColor="var(--color-ink)"

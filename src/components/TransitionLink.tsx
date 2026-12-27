@@ -11,12 +11,20 @@ export const TransitionLink = forwardRef<
     className?: string;
     external?: boolean;
   } & AnchorHTMLAttributes<HTMLAnchorElement>
->(function TransitionLink({ href, children, className, external, ...rest }, ref) {
+>(function TransitionLink({ href, children, className, external, onClick, ...rest }, ref) {
   const { go } = useTransition();
 
   if (external) {
     return (
-      <a ref={ref} href={href} target="_blank" rel="noopener noreferrer" className={className} {...rest}>
+      <a
+        ref={ref}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+        onClick={onClick}
+        {...rest}
+      >
         {children}
       </a>
     );
@@ -28,6 +36,8 @@ export const TransitionLink = forwardRef<
       href={href}
       className={className}
       onClick={(e) => {
+        onClick?.(e);
+        if (e.defaultPrevented) return;
         e.preventDefault();
         go(href);
       }}

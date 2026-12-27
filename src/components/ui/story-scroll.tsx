@@ -16,6 +16,7 @@ const StoryModeContext = createContext<{ pinned: boolean }>({ pinned: true });
 
 export interface FlowSectionProps {
   className?: string;
+  id?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
   "aria-label"?: string;
@@ -23,6 +24,7 @@ export interface FlowSectionProps {
 
 export const FlowSection: React.FC<FlowSectionProps> = ({
   className,
+  id,
   style = {},
   children,
   "aria-label": ariaLabel,
@@ -32,6 +34,7 @@ export const FlowSection: React.FC<FlowSectionProps> = ({
   if (!pinned) {
     return (
       <motion.section
+        id={id}
         aria-label={ariaLabel}
         initial={{ opacity: 0, y: 32 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -40,13 +43,14 @@ export const FlowSection: React.FC<FlowSectionProps> = ({
         className={cx("relative w-full overflow-hidden px-6 py-20", className)}
         style={style}
       >
-        <div className="mx-auto flex max-w-3xl flex-col gap-6">{children}</div>
+        <div className="mx-auto flex max-w-6xl flex-col gap-6">{children}</div>
       </motion.section>
     );
   }
 
   return (
     <section
+      id={id}
       data-flow-section
       aria-label={ariaLabel}
       className={cx("relative min-h-screen w-full overflow-hidden", className)}

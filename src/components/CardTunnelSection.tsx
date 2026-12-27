@@ -207,13 +207,6 @@ export function CardTunnelSection() {
         }}
       >
         <div className="card-tunnel__backdrop" aria-hidden="true" />
-        <div className="card-tunnel__topbar">
-          <div className="card-tunnel__brand">
-            <Image src="/logo.png" alt="" width={22} height={22} />
-            <span>AHMED AYOUB</span>
-          </div>
-        </div>
-
         <motion.div
           className="card-tunnel__intro"
           style={{ opacity: introOpacity }}
@@ -224,9 +217,9 @@ export function CardTunnelSection() {
           <p className="card-tunnel__intro-copy">
             A closer look at digital places, products, and the details between.
           </p>
-          <span className="card-tunnel__scroll-hint">
-            SCROLL TO EXPLORE <span aria-hidden="true">↓</span>
-          </span>
+          <a className="card-tunnel__skip" href="#activity">
+            Skip this experience <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </motion.div>
 
         <motion.div

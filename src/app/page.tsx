@@ -6,7 +6,7 @@ import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer";
 import { ActivitySkyline } from "@/components/ActivitySkyline";
 import { getGithubContributions } from "@/lib/github";
 import { ToolsWheelSection } from "@/components/ToolsWheelSection"
-import { WritingStory } from "@/components/WritingStory"
+// import { WritingStory } from "@/components/WritingStory"
 import { Footer } from "@/components/Footer"
 
 export default async function Home() {
@@ -14,14 +14,17 @@ export default async function Home() {
 
   return (
     <>
-      <HelixRibbonHero />
+      <HelixRibbonHero
+        background="#e8ebf3"
+        foreground="var(--color-ink)"
+      />
       <ServicesStory />
       <HowIShip />
-      <CardTunnelSection />
       <SelectedWorkExplorer />
+      <CardTunnelSection />
       <ActivitySkyline data={contributions ?? undefined} />
       <ToolsWheelSection />
-      <WritingStory />
+      {/* <WritingStory /> */}
       <Footer />
     </>
   );

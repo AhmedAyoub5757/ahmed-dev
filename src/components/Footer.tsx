@@ -127,7 +127,7 @@ export function Footer() {
       className="relative min-h-screen w-full"
       style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
     >
-      <footer className="sticky bottom-0 flex min-h-screen w-full flex-col justify-between bg-ink px-6 py-12 text-paper md:px-12 md:py-16 lg:px-16">
+      <footer id="contact" className="sticky bottom-0 flex min-h-screen w-full flex-col justify-between bg-ink px-6 py-12 text-paper md:px-12 md:py-16 lg:px-16">
         {/* Top index bar */}
         <div>
           <motion.div

@@ -118,15 +118,15 @@ export function SelectedWorkExplorer() {
   const width = useFolderWidth();
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
+    <section id="project-archive" className="mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
       <div className="mb-14 md:mb-20">
-        <p className="text-body text-muted">(Selected work)</p>
+        <p className="text-body text-muted">(Browse by discipline)</p>
         <h2 className="mt-2 text-display font-display tracking-tight text-ink">
-          Open a folder
+          The project archive
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 items-end justify-items-center gap-x-10 gap-y-20 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-12 items-end gap-x-6 gap-y-20 md:gap-x-8 xl:gap-x-10">
         {FOLDER_ORDER.map((folder, i) => {
           const projects = PROJECTS.filter(
             (p) => p.category === folder.category && p.featured,
@@ -153,19 +153,26 @@ export function SelectedWorkExplorer() {
                 },
           );
 
+          const position =
+            i === 3 ? "xl:col-start-3" : i === 4 ? "md:col-start-4 xl:col-start-7" : "";
+
           return (
-            <GlassFolder
+            <div
               key={folder.category}
-              label={folder.label}
-              tone={folder.tone}
-              labelPlacement={folder.labelPlacement}
-              art={BRAND_RECIPES[i % BRAND_RECIPES.length]}
-              seed={i + 1}
-              action="none"
-              files={files}
-              width={width}
-              appearDelay={i * 120}
-            />
+              className={`col-span-12 flex justify-center md:col-span-6 xl:col-span-4 ${position}`}
+            >
+              <GlassFolder
+                label={folder.label}
+                tone={folder.tone}
+                labelPlacement={folder.labelPlacement}
+                art={BRAND_RECIPES[i % BRAND_RECIPES.length]}
+                seed={i + 1}
+                action="none"
+                files={files}
+                width={width}
+                appearDelay={i * 120}
+              />
+            </div>
           );
         })}
       </div>
