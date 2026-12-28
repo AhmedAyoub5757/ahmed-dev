@@ -104,7 +104,7 @@ const items: ToolWheelItem[] = [
 
 export function ToolsWheelSection() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pb-24 md:px-10 md:pb-32">
+    <section id="tools" className="mx-auto max-w-6xl px-6 pb-24 md:px-10 md:pb-32">
       <div className="relative h-[420px] w-full sm:h-[480px] lg:h-[560px]">
         <ToolWheel
           items={items}
