@@ -60,8 +60,110 @@ body {
 #project-archive,
 #activity,
 #tools,
+#blogs,
+#cta,
 #contact {
   scroll-margin-top: 5.5rem;
+}
+
+/* Custom cursor hiding default cursor on fine-pointer desktops */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* 404 Not Found ambient animations (zero client JS) */
+.nf-grid {
+  background-image:
+    linear-gradient(rgba(247, 246, 242, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247, 246, 242, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 72% 68% at 50% 48%, #000 18%, transparent 80%);
+  animation: nf-drift 28s linear infinite;
+}
+
+.nf-glow {
+  background:
+    radial-gradient(ellipse 46% 42% at 62% 38%, rgba(16, 44, 119, 0.55), transparent 72%),
+    radial-gradient(ellipse 36% 30% at 32% 64%, rgba(200, 116, 58, 0.24), transparent 74%);
+  animation: nf-breathe 9s ease-in-out infinite;
+}
+
+.nf-rise {
+  animation: nf-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nf-float {
+  animation: nf-float 6s ease-in-out infinite;
+}
+
+@keyframes nf-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(72px, 72px, 0);
+  }
+}
+
+@keyframes nf-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes nf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes nf-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes cta-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.cta-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cta-marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-grid,
+  .nf-glow,
+  .nf-rise,
+  .nf-float,
+  .cta-marquee-track {
+    animation: none !important;
+  }
 }
 
 .services-story__eyebrow {

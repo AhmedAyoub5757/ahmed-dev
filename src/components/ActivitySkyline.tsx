@@ -8,8 +8,8 @@ const PALETTE = ["#c7d2ea", "#8aa0d6", "#3f5fa8", "#c8743a"];
 
 export function ActivitySkyline({ data }: { data?: ContributionDay[] }) {
   return (
-    <section id="activity" className="mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
-      <div className="mb-10 md:mb-14">
+    <section id="activity" className="mx-auto w-full max-w-7xl px-6 py-24 md:px-10 md:py-32 lg:px-12">
+      <div className="mb-10 md:mb-14" data-aos="fade-up">
         <p className="text-body text-muted">(A year of shipping)</p>
         <h2 className="mt-2 text-display font-display tracking-tight text-ink">Still building</h2>
       </div>

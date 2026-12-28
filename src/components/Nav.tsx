@@ -18,15 +18,17 @@ import {
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import ArrowFillButton from "@/components/ui/arrow-fill-button";
 import { useTransition } from "@/components/TransitionProvider";
+import {
+  NavSculpture,
+  type SculptureShape,
+} from "@/components/NavSculpture";
 
 type NavItem = {
   index: string;
   label: string;
   href: string;
   sectionId: string;
-  previewImage: string;
-  previewLabel: string;
-  imagePosition?: string;
+  shape: SculptureShape;
 };
 
 const NAV_ITEMS: NavItem[] = [
@@ -35,51 +37,42 @@ const NAV_ITEMS: NavItem[] = [
     label: "Home / Top",
     href: "/",
     sectionId: "top",
-    previewImage: "/work/php-laravel/launchphase.png",
-    previewLabel: "LaunchPhase",
+    shape: "code",
   },
   {
     index: "02",
     label: "Services",
     href: "/#services",
     sectionId: "services",
-    previewImage: "/work/frontend-motion/flowrix.png",
-    previewLabel: "Flowrix",
+    shape: "brackets",
   },
   {
     index: "03",
     label: "Selected Work",
     href: "/#project-archive",
     sectionId: "project-archive",
-    previewImage: "/work/full-stack-platforms/emberroot.png",
-    previewLabel: "Ember & Root",
+    shape: "cube",
   },
   {
     index: "04",
     label: "GitHub & Activity",
     href: "/#activity",
     sectionId: "activity",
-    previewImage: "/work/frontend-motion/ardor-studio.png",
-    previewLabel: "Ardor Studio",
-    imagePosition: "center top",
+    shape: "monoliths",
   },
   {
     index: "05",
-    label: "Tool Stack",
-    href: "/#tools",
-    sectionId: "tools",
-    previewImage: "/work/full-stack-platforms/school-erp.png",
-    previewLabel: "School ERP",
-    imagePosition: "top center",
+    label: "Writing",
+    href: "/#blogs",
+    sectionId: "blogs",
+    shape: "gyro",
   },
   {
     index: "06",
-    label: "Blogs & Contact",
+    label: "Contact",
     href: "/#contact",
     sectionId: "contact",
-    previewImage: "/hero/3.png",
-    previewLabel: "FitRelay",
-    imagePosition: "top center",
+    shape: "prompt",
   },
 ];
 
@@ -164,11 +157,14 @@ export function Nav() {
   const { go } = useTransition();
 
   const [open, setOpen] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
   const [activeIndex, setActiveIndex] = useState<string | null>(null);
+  const [manualShape, setManualShape] = useState<SculptureShape>("code");
   const [copied, setCopied] = useState(false);
 
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
   const copyTimeoutRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef(0);
 
   const { scrollYProgress } = useScroll();
   const readingProgress = useSpring(scrollYProgress, {
@@ -177,10 +173,46 @@ export function Nav() {
     restDelta: 0.001,
   });
 
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+
+    const handleScroll = () => {
+      if (open) {
+        setNavVisible(true);
+        return;
+      }
+
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY < 80) {
+        setNavVisible(true);
+      } else if (delta > 8) {
+        setNavVisible(false);
+      } else if (delta < -6) {
+        setNavVisible(true);
+      }
+
+      if (Math.abs(delta) > 6) {
+        lastScrollYRef.current = currentY;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      setNavVisible(true);
+    }
+  }, [open]);
+
   const activeItem =
     activeIndex !== null
       ? NAV_ITEMS.find((item) => item.index === activeIndex) ?? null
       : null;
+  const activeShape: SculptureShape = activeItem ? activeItem.shape : manualShape;
 
   const closeMenu = useCallback(() => {
     setOpen(false);
@@ -272,17 +304,26 @@ export function Nav() {
     }, 2000);
   }, []);
 
+  const showChrome = open || navVisible;
+
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[90]">
       {/* Closed Top Chrome Bar (also stays visible above open drawer) */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[94] h-20 px-[clamp(1.25rem,4vw,4.5rem)]">
+      <header
+        className={`pointer-events-none fixed inset-x-0 top-0 z-[94] h-20 px-[clamp(1.25rem,4vw,4.5rem)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          showChrome
+            ? "translate-y-0 opacity-100"
+            : "-translate-y-full opacity-0"
+        }`}
+      >
         <div className="relative flex h-full w-full items-center justify-between gap-4">
           {/* Left: bare logo — no border, no background */}
           <a
             href="/"
             aria-label="Back to top"
+            tabIndex={showChrome ? 0 : -1}
             onClick={(event) => handleNavClick(event, "/", "top")}
-            className="pointer-events-auto inline-flex shrink-0 items-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            className={`${showChrome ? "pointer-events-auto" : "pointer-events-none"} inline-flex shrink-0 items-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent`}
           >
             <Image
               src="/logo.png"
@@ -299,7 +340,7 @@ export function Nav() {
           </a>
 
           {/* Right: direct Contact ArrowFillButton + morphing Menu toggle */}
-          <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3">
+          <div className={`${showChrome ? "pointer-events-auto" : "pointer-events-none"} flex items-center gap-2.5 sm:gap-3`}>
             <div
               className={`hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:block ${
                 open
@@ -312,7 +353,7 @@ export function Nav() {
                 btnText="Contact"
                 href="/#contact"
                 onClick={(event) => handleNavClick(event, "/#contact", "contact")}
-                tabIndex={open ? -1 : 0}
+                tabIndex={open || !showChrome ? -1 : 0}
                 bgColor="var(--color-ink)"
                 textColor="var(--color-paper)"
                 fillBgColor="var(--color-accent)"
@@ -326,6 +367,7 @@ export function Nav() {
             <button
               ref={toggleButtonRef}
               type="button"
+              tabIndex={showChrome ? 0 : -1}
               onClick={() => {
                 if (open) {
                   closeMenu();
@@ -414,7 +456,7 @@ export function Nav() {
               animate="open"
               exit="closed"
               style={{ transformOrigin: "top" }}
-              className="pointer-events-none fixed inset-x-0 top-0 z-[91] h-[84dvh] min-h-[80svh] max-h-[86dvh] w-screen bg-accent"
+              className="pointer-events-none fixed inset-x-0 top-0 z-[91] h-[82dvh] w-screen bg-accent"
             />
 
             {/* Background wipe layer 2 (primary navy) */}
@@ -425,7 +467,7 @@ export function Nav() {
               animate="open"
               exit="closed"
               style={{ transformOrigin: "top" }}
-              className="pointer-events-none fixed inset-x-0 top-0 z-[92] h-[84dvh] min-h-[80svh] max-h-[86dvh] w-screen bg-primary"
+              className="pointer-events-none fixed inset-x-0 top-0 z-[92] h-[82dvh] w-screen bg-primary"
             />
 
             {/* Main Drawer Surface */}
@@ -439,7 +481,7 @@ export function Nav() {
               animate="open"
               exit="closed"
               style={{ transformOrigin: "top" }}
-              className="pointer-events-auto fixed inset-x-0 top-0 z-[93] flex h-[84dvh] min-h-[80svh] max-h-[86dvh] w-screen flex-col overflow-y-auto bg-ink text-paper shadow-[0_32px_90px_rgba(0,0,0,0.45)]"
+              className="pointer-events-auto fixed inset-x-0 top-0 z-[93] flex h-[82dvh] w-screen flex-col overflow-y-auto bg-ink text-paper shadow-[0_32px_90px_rgba(0,0,0,0.45)] lg:overflow-hidden"
             >
               {/* Subtle ambient navy glow */}
               <div
@@ -456,13 +498,13 @@ export function Nav() {
                 initial="closed"
                 animate="open"
                 exit="closed"
-                className="relative z-10 mx-auto flex w-full flex-1 flex-col justify-center px-[clamp(1.25rem,4vw,4.5rem)] pb-10 pt-24 md:pb-12 md:pt-24"
+                className="relative z-10 mx-auto flex w-full flex-1 flex-col justify-center px-[clamp(1.25rem,4vw,4.5rem)] pb-6 pt-20 md:pb-8 md:pt-22"
               >
                 {/* Thin top hairline separating chrome bar from drawer grid */}
-                <div className="mb-8 h-px w-full bg-paper/12 md:mb-10" />
+                <div className="mb-5 h-px w-full bg-paper/12 md:mb-6" />
 
                 {/* 3-Column Asymmetric Grid: ~45% / ~30% / ~25% */}
-                <div className="grid flex-1 grid-cols-1 gap-10 lg:grid-cols-[45fr_30fr_25fr] lg:items-center lg:gap-10 xl:gap-14">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[45fr_30fr_25fr] lg:items-center lg:gap-10 xl:gap-14">
                   {/* Column 1 — Primary Section Index (~45%) */}
                   <div
                     onMouseLeave={() => setActiveIndex(null)}
@@ -508,7 +550,7 @@ export function Nav() {
                               onClick={(event) =>
                                 handleNavClick(event, item.href, item.sectionId)
                               }
-                              className={`group flex w-full items-baseline justify-between gap-4 py-3.5 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:py-4 ${
+                              className={`group flex w-full items-baseline justify-between gap-4 py-2.5 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:py-3 ${
                                 isDimmed ? "opacity-35" : "opacity-100"
                               }`}
                             >
@@ -522,7 +564,7 @@ export function Nav() {
                                 >
                                   {item.index}
                                 </span>
-                                <span className="font-display text-[clamp(1.65rem,3.1vw,3.15rem)] font-medium leading-[0.95] tracking-[-0.04em] text-paper transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
+                                <span className="font-display text-[clamp(1.45rem,2.65vw,2.75rem)] font-medium leading-[0.95] tracking-[-0.04em] text-paper transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
                                   {item.label}
                                 </span>
                               </span>
@@ -543,71 +585,19 @@ export function Nav() {
                     </ol>
                   </div>
 
-                  {/* Column 2 — Morphing Visual Plate (~30%) */}
-                  <div className="hidden md:block">
-                    <div className="relative mx-auto aspect-[4/3] w-full overflow-hidden border border-paper/12 bg-[#0d1322]">
-                      <AnimatePresence initial={false}>
-                        {activeItem ? (
-                          <motion.div
-                            key={activeItem.index}
-                            initial={{ opacity: 0, scale: 1.05 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.985 }}
-                            transition={{ duration: 0.65, ease: SMOOTH_EASE }}
-                            className="absolute inset-0"
-                          >
-                            <Image
-                              src={activeItem.previewImage}
-                              alt={activeItem.previewLabel}
-                              fill
-                              sizes="(min-width: 1024px) 32vw, 48vw"
-                              className="object-cover"
-                              style={{
-                                objectPosition:
-                                  activeItem.imagePosition ?? "center center",
-                              }}
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink/80 to-transparent"
-                            />
-                            <span className="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[0.68rem] uppercase tracking-[0.16em] text-paper/85">
-                              <span>{activeItem.previewLabel}</span>
-                              <span className="tabular-nums text-accent">
-                                {activeItem.index}
-                              </span>
-                            </span>
-                          </motion.div>
-                        ) : (
-                          <motion.div
-                            key="idle-mark"
-                            initial={{ opacity: 0, scale: 1.03 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.98 }}
-                            transition={{ duration: 0.65, ease: SMOOTH_EASE }}
-                            className="absolute inset-0 flex items-center justify-center bg-[#0d1322]"
-                          >
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-4 border border-paper/8"
-                            />
-                            <div className="relative h-24 w-24 md:h-28 md:w-28">
-                              <Image
-                                src="/logo.png"
-                                alt=""
-                                fill
-                                sizes="112px"
-                                className="object-contain opacity-90 mix-blend-screen grayscale contrast-[2] invert"
-                              />
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
+                  {/* Column 2 — Interactive 3D Sculpture Stage (~30%) */}
+                  <div className="hidden md:flex md:items-center md:justify-center">
+                    <NavSculpture
+                      shape={activeShape}
+                      onSelectShape={(next) => {
+                        setActiveIndex(null);
+                        setManualShape(next);
+                      }}
+                    />
                   </div>
 
                   {/* Column 3 — Direct Actions (~25%) */}
-                  <div className="flex flex-col justify-center gap-8 border-t border-paper/12 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+                  <div className="flex flex-col justify-center gap-6 border-t border-paper/12 pt-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
                     {/* Direct Email Action */}
                     <div className="space-y-2">
                       <p className="text-[0.68rem] font-medium uppercase tracking-[0.2em] text-paper/40">

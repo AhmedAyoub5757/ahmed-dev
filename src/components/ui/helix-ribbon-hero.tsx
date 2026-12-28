@@ -71,6 +71,7 @@ export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 export const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a))
 export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+export const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5)
 export const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t)
 
 /** Scroll windows of the story, 0 to 1 over the pin. */
@@ -78,9 +79,9 @@ export const PHASE = {
   bio: [0, 0.06],
   split: [0.08, 0.36],
   helix: [0.02, 0.62],
-  grid: [0.53, 0.63],
-  gridStagger: 0.026,
-  gridScroll: [0.8, 1],
+  grid: [0.52, 0.66],
+  gridStagger: 0.032,
+  gridScroll: [0.76, 1],
   /** reduced motion: fades in place instead */
   calmOut: [0.04, 0.2],
   calmIn: [0.42, 0.58],
@@ -104,7 +105,7 @@ export function helix(p: number) {
 /** Landing progress of grid card i. */
 export function gridCard(p: number, i: number) {
   const a = PHASE.grid[0] + i * PHASE.gridStagger
-  return easeOut(seg(p, a, a + (PHASE.grid[1] - PHASE.grid[0])))
+  return easeOutQuint(seg(p, a, a + (PHASE.grid[1] - PHASE.grid[0])))
 }
 
 export function gridScroll(p: number) {
@@ -146,8 +147,10 @@ const CSS = [
   ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:var(--font-weight-medium);letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
   ".hrh-card{position:absolute;left:0;top:0;opacity:0}",
-  ".hrh-card-img{position:relative;overflow:hidden;background:#eee}",
-  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}",
+  ".hrh-card-img{position:relative;overflow:hidden;background:#eee;border-radius:4px;transition:transform .55s cubic-bezier(.16,1,.3,1),box-shadow .55s cubic-bezier(.16,1,.3,1)}",
+  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.16,1,.3,1)}",
+  ".hrh-card-link{display:block;color:inherit;text-decoration:none}",
+  ".hrh-card-link:hover .hrh-card-img img{transform:scale(1.045)}",
   ".hrh-cap{display:flex;justify-content:space-between;padding-top:10px;font-size:12px;font-weight:var(--font-weight-medium);letter-spacing:.03em;text-transform:uppercase;line-height:1}",
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
@@ -330,7 +333,8 @@ React.useEffect(() => {
       L.top = navH + (mobile ? 12 : g * 0.6)
       L.slot = tiles.map((_, i) => ({ x: g + (i % cols) * (L.tw + gx), y: Math.floor(i / cols) * (L.th + capRow + gy) }))
       cards.forEach((c) => {
-        const img = c.firstElementChild as HTMLElement
+        const inner = c.firstElementChild as HTMLElement
+        const img = inner.firstElementChild as HTMLElement
         img.style.width = px(L.tw)
         img.style.height = px(L.th)
         c.style.width = px(L.tw)
@@ -399,9 +403,10 @@ React.useEffect(() => {
 // grid
       const scrollY = gridScroll(p)
       const avail = H - L.top - L.g
-      const landY = H * 0.4
+      const landY = H * 0.34
       const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH
       const baseY = landY + (endY - landY) * scrollY
+      grid.style.pointerEvents = p > 0.72 ? "auto" : "none"
       for (let i = 0; i < cards.length; i++) {
         const el = cards[i]
         const slot = L.slot[i]
@@ -410,42 +415,78 @@ React.useEffect(() => {
           el.style.opacity = "0"
           continue
         }
-        const img = el.firstElementChild as HTMLElement
-        const cap = el.lastElementChild as HTMLElement
+        const inner = el.firstElementChild as HTMLElement
+        const img = inner.firstElementChild as HTMLElement
+        const cap = inner.lastElementChild as HTMLElement
         if (calm) {
           el.style.opacity = String(t)
           el.style.transform = "translate(" + px(slot.x) + "," + px(baseY + slot.y) + ")"
           img.style.width = px(L.tw)
           img.style.height = px(L.th)
+          el.style.width = px(L.tw)
           cap.style.opacity = "1"
+          cap.style.transform = "none"
           continue
         }
-        // from the top edge, where the ribbon left, larger and tipped back
+        // Smooth choreographed arc as the helix ribbon finishes: gentle scale-down,
+        // soft perspective fan, blur dissolve, and staggered caption glide-up.
         const k = 1 - t
-        const grow = 1 + 0.4 * k
+        const grow = 1 + 0.24 * k
         const w = L.tw * grow
         const h = L.th * grow
-        // each card arrives from its own side, so none crosses a landed one:
-        // the first row from the left, the top and the right, later rows from below
         const row = Math.floor(i / L.cols)
         const col = i % L.cols
         const sx = slot.x - (w - L.tw) / 2
-        const sy = baseY + slot.y
+        const sy = baseY + slot.y - (h - L.th) / 2
         let fromX = sx
         let fromY = sy
-        if (row > 0) fromY = H + h * 0.1
-        else if (col === 0) fromX = -w * 1.05
-        else if (col === L.cols - 1) fromX = W + w * 0.05
-        else fromY = -h * 1.05
+        let tiltZ = 0
+        if (row > 0) {
+          fromY = H * 0.92 + h * 0.16
+          tiltZ = (col - (L.cols - 1) / 2) * 3.5
+        } else if (col === 0) {
+          fromX = -w * 0.72
+          fromY = sy - H * 0.08
+          tiltZ = -4.5
+        } else if (col === L.cols - 1) {
+          fromX = W - w * 0.28
+          fromY = sy - H * 0.08
+          tiltZ = 4.5
+        } else {
+          fromY = -h * 0.78
+          tiltZ = 1.5
+        }
         const x = sx + (fromX - sx) * k
         const y = sy + (fromY - sy) * k
+        const settleOpacity = easeOut(Math.min(1, t * 1.65))
+        const capT = easeOut(seg(t, 0.58, 1))
         img.style.width = px(w)
         img.style.height = px(h)
         el.style.width = px(w)
-        el.style.opacity = String(Math.min(1, t * 3))
-        img.style.filter = k > 0.01 ? "blur(" + (k * 7).toFixed(2) + "px)" : ""
-        el.style.transform = "translate(" + px(x) + "," + px(y) + ") perspective(" + px(L.persp) + ") rotateX(" + (k * 16).toFixed(2) + "deg)"
-        cap.style.opacity = String(seg(t, 0.8, 1))
+        el.style.opacity = settleOpacity.toFixed(3)
+        img.style.filter = k > 0.015 ? "blur(" + (k * 9).toFixed(2) + "px)" : ""
+        img.style.boxShadow =
+          "0 " +
+          (12 + 24 * k).toFixed(1) +
+          "px " +
+          (28 + 40 * k).toFixed(1) +
+          "px -18px rgba(10,14,26," +
+          (0.14 + 0.16 * k).toFixed(3) +
+          ")"
+        el.style.transform =
+          "translate3d(" +
+          px(x) +
+          "," +
+          px(y) +
+          ",0) perspective(" +
+          px(L.persp) +
+          ") rotateX(" +
+          (k * 18).toFixed(2) +
+          "deg) rotateZ(" +
+          (k * tiltZ).toFixed(2) +
+          "deg)"
+        cap.style.opacity = capT.toFixed(3)
+        cap.style.transform = "translateY(" + px((1 - capT) * 10) + ")"
       }
     }
 // ---- scroll, autoplay, loop ----
@@ -570,15 +611,17 @@ cancelAnimationFrame(raf)
         <div ref={gridRef} className="hrh-grid">
           {tiles.map((pr, i) => (
             <div key={i} className="hrh-card">
-              <div className="hrh-card-img">
-                <img src={pr.src} alt={pr.title} width={720} height={480} style={{ maxWidth: "none" }} loading="lazy" draggable={false} />
-              </div>
-              <div className="hrh-cap" style={{ opacity: 0 }}>
-                <span>{pr.title}</span>
-                <span>
-                  {i + 1}/{tiles.length}
-                </span>
-              </div>
+              <a href="/#project-archive" className="hrh-card-link" data-cursor="View">
+                <div className="hrh-card-img">
+                  <img src={pr.src} alt={pr.title} width={720} height={480} style={{ maxWidth: "none" }} loading="lazy" draggable={false} />
+                </div>
+                <div className="hrh-cap" style={{ opacity: 0 }}>
+                  <span>{pr.title}</span>
+                  <span>
+                    {i + 1}/{tiles.length}
+                  </span>
+                </div>
+              </a>
             </div>
           ))}
         </div>
