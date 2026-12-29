@@ -417,10 +417,12 @@ export function TuckPileFooter({
   const [focus, setFocus] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const [settling, setSettling] = useState<number[]>([]);
+  const [year, setYear] = useState(2026);
   const timers = useRef<Map<number, number>>(new Map());
   const prevUp = useRef<Set<number>>(new Set());
 
   useEffect(() => {
+    setYear(new Date().getFullYear());
     const el = root.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -666,7 +668,7 @@ export function TuckPileFooter({
               Medium
             </a>
           </div>
-          <p className="tpf-copy-line">© {new Date().getFullYear()} Ahmed Ayoub</p>
+          <p className="tpf-copy-line">© {year} Ahmed Ayoub</p>
         </div>
       </div>
     </footer>

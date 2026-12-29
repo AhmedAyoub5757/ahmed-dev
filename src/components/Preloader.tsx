@@ -9,8 +9,10 @@ const LIFT_EASE = [0.76, 0, 0.24, 1] as const;
 export function Preloader() {
   const [phase, setPhase] = useState<"counting" | "lifting" | "done">("counting");
   const [progress, setProgress] = useState(0);
+  const [year, setYear] = useState(2026);
 
   useEffect(() => {
+    setYear(new Date().getFullYear());
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -104,7 +106,7 @@ export function Preloader() {
       {/* Bottom monumental tabular counter */}
       <div className="flex items-end justify-between gap-4">
         <span className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-muted">
-          Portfolio · {new Date().getFullYear()}
+          Portfolio · {year}
         </span>
         <span className="font-display text-[clamp(4.2rem,14vw,11.5rem)] font-medium leading-[0.8] tabular-nums tracking-[-0.06em] text-ink">
           {String(progress).padStart(2, "0")}
