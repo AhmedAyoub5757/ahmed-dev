@@ -10,6 +10,7 @@ import { Nav } from "@/components/Nav";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ahmed-dev-zeta-ten.vercel.app/"),
   title: "Ahmed Ayoub — Portfolio",
   description: "Full-stack platforms, considered interfaces, and motion built to hold up.",
   icons: { icon: "/favicon.png" },
