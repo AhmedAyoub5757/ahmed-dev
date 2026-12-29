@@ -331,10 +331,11 @@ function getSceneGeometry(
       [-os, -os, -os], [os, -os, -os], [os, os, -os], [-os, os, -os],
       [-os, -os, os], [os, -os, os], [os, os, os], [-os, os, os],
     ];
-    const innerV: Vec3[] = [
+    const innerBase: Vec3[] = [
       [-is, -is, -is], [is, -is, -is], [is, is, -is], [-is, is, -is],
       [-is, -is, is], [is, -is, is], [is, is, is], [-is, is, is],
-    ].map(innerRot);
+    ];
+    const innerV: Vec3[] = innerBase.map(innerRot);
     for (let i = 0; i < 8; i++) {
       lines.push({
         a: outerV[i],

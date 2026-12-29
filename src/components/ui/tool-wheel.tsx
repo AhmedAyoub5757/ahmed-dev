@@ -315,7 +315,7 @@ export function ToolWheel({
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const logoImage = markImage ? new Image() : null;
-    if (logoImage) {
+    if (logoImage && markImage) {
       logoImage.onerror = () => console.error(`Failed to load tool wheel mark image: ${markImage}`);
       logoImage.src = markImage;
     }
