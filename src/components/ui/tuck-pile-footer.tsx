@@ -160,13 +160,18 @@ const CSS =
   ".tpf-sticker svg{display:block;width:100%;height:100%;max-width:none;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}" +
   ".tpf-sticker:focus-visible svg{outline:2px solid #c8743a;outline-offset:4px;border-radius:8px}" +
   ".tpf-bottom{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:24px;" +
-  "padding:32px clamp(24px,4vw,48px);background:#0a0e1a;border-top:1px solid rgba(247,246,242,.08)}" +
+  "padding:30px clamp(24px,4vw,48px);background:#0a0e1a;border-top:1px solid rgba(247,246,242,.08)}" +
   ".tpf-brand{display:flex;align-items:center;gap:16px;min-width:0}" +
   ".tpf-mark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:#f7f6f2;text-decoration:none;outline:none;border-radius:4px;border:0;background:none;padding:0;cursor:pointer;transition:transform .35s ease}" +
   ".tpf-mark:hover{transform:scale(1.06)}" +
   ".tpf-mark:focus-visible{outline:2px solid #c8743a;outline-offset:4px}" +
   ".tpf-tag{margin:0;font-family:var(--font-display),ui-sans-serif,sans-serif;font-weight:500;font-size:clamp(15px,1.3vw,19px);line-height:1.2;letter-spacing:-0.015em;color:#f7f6f2}" +
-  ".tpf-copy-line{margin:0;font-size:13px;line-height:1.4;color:rgba(247,246,242,0.48);letter-spacing:0.01em;white-space:nowrap}" +
+  ".tpf-goodbye{margin:2px 0 0;font-size:13px;line-height:1.4;color:rgba(247,246,242,0.48)}" +
+  ".tpf-bottom-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}" +
+  ".tpf-bottom-links{display:flex;align-items:center;gap:14px;font-size:12.5px;color:rgba(247,246,242,0.62)}" +
+  ".tpf-bottom-links a{color:inherit;text-decoration:none;transition:color .25s ease}" +
+  ".tpf-bottom-links a:hover{color:#c8743a}" +
+  ".tpf-copy-line{margin:0;font-size:12px;line-height:1.4;color:rgba(247,246,242,0.38);letter-spacing:0.01em;white-space:nowrap}" +
   ".tpf-col{min-width:0}" +
   ".tpf-ct{margin:0 0 14px;font-size:10.5px;line-height:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(247,246,242,0.4)}" +
   ".tpf-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}" +
@@ -190,6 +195,7 @@ const CSS =
   ".tpf-top{min-height:0}.tpf-copy{grid-template-columns:1fr;gap:14px;padding:42px 20px 0}.tpf-note{z-index:7}.tpf-p{max-width:none}" +
   ".tpf-stage{min-height:calc(var(--cw) * 1.48)}.tpf-hand{font-size:max(9.5px,calc(var(--cw) * .07));line-height:1.55;left:7%;right:3%;top:calc(var(--cw) * .16)}" +
   ".tpf-bottom{flex-direction:column;align-items:flex-start;gap:16px;padding:28px 20px}" +
+  ".tpf-bottom-right{align-items:flex-start;text-align:left}" +
   ".tpf-brand{gap:12px}}" +
   "@media (prefers-reduced-motion: reduce){.tpf-card,.tpf-sticker,.tpf-copy,.tpf-bottom .tpf-col,.tpf-brand,.tpf-a>b::after,.tpf-face{transition:none!important}}";
 
@@ -634,10 +640,34 @@ export function TuckPileFooter({
             />
           </button>
 
-          <p className="tpf-tag">{tagline.slice(0, 2).join(" ")}</p>
+          <div>
+            <p className="tpf-tag">{tagline.slice(0, 2).join(" ")}</p>
+            <p className="tpf-goodbye">
+              Thanks for scrolling all the way down — see you in the inbox.
+            </p>
+          </div>
         </div>
 
-        <p className="tpf-copy-line">© {new Date().getFullYear()} Ahmed Ayoub</p>
+        <div className="tpf-bottom-right">
+          <div className="tpf-bottom-links">
+            <a href={"mailto:" + email}>{email}</a>
+            <a
+              href="https://github.com/AhmedAyoub5757"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://medium.com/@kkahmed5757"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Medium
+            </a>
+          </div>
+          <p className="tpf-copy-line">© {new Date().getFullYear()} Ahmed Ayoub</p>
+        </div>
       </div>
     </footer>
   );

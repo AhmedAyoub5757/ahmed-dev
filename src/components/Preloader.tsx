@@ -4,10 +4,10 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 
-const SHUTTER_EASE = [0.76, 0, 0.24, 1] as const;
+const LIFT_EASE = [0.76, 0, 0.24, 1] as const;
 
 export function Preloader() {
-  const [phase, setPhase] = useState<"counting" | "opening" | "done">("counting");
+  const [phase, setPhase] = useState<"counting" | "lifting" | "done">("counting");
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -22,30 +22,28 @@ export function Preloader() {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const duration = 1150;
+    const duration = 1100;
     const start = performance.now();
     let rafId = 0;
-    let openTimer: number | null = null;
+    let liftTimer: number | null = null;
     let doneTimer: number | null = null;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Crisp decelerating curve to 100
-      const eased = 1 - Math.pow(1 - t, 3);
+      // Smooth exponential ease-out counter
+      const eased = 1 - Math.pow(1 - t, 3.2);
       setProgress(Math.round(eased * 100));
 
       if (t < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
-        openTimer = window.setTimeout(() => {
-          setPhase("opening");
-          // Unlock scrolling smoothly right as the shutter parts
+        liftTimer = window.setTimeout(() => {
+          setPhase("lifting");
           document.body.style.overflow = prevOverflow;
-        }, 180);
-
+        }, 160);
         doneTimer = window.setTimeout(() => {
           setPhase("done");
-        }, 1080);
+        }, 980);
       }
     };
 
@@ -53,7 +51,7 @@ export function Preloader() {
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      if (openTimer !== null) window.clearTimeout(openTimer);
+      if (liftTimer !== null) window.clearTimeout(liftTimer);
       if (doneTimer !== null) window.clearTimeout(doneTimer);
       document.body.style.overflow = prevOverflow;
     };
@@ -61,99 +59,58 @@ export function Preloader() {
 
   if (phase === "done") return null;
 
-  const isOpening = phase === "opening";
-  const ringCircumference = 2 * Math.PI * 52;
-  const ringOffset = ringCircumference * (1 - progress / 100);
+  const isLifting = phase === "lifting";
 
   return (
-    <div
+    <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[1100] overflow-hidden"
+      initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
+      animate={{
+        clipPath: isLifting
+          ? "inset(0% 0% 100% 0%)"
+          : "inset(0% 0% 0% 0%)",
+      }}
+      transition={{ duration: 0.78, ease: LIFT_EASE }}
+      className="pointer-events-none fixed inset-0 z-[1100] flex flex-col justify-between bg-paper px-[clamp(1.5rem,4vw,4.5rem)] py-10 text-ink"
     >
-      {/* Top shutter half */}
-      <motion.div
-        initial={{ y: "0%" }}
-        animate={{ y: isOpening ? "-102%" : "0%" }}
-        transition={{ duration: 0.85, ease: SHUTTER_EASE }}
-        className="absolute inset-x-0 top-0 h-1/2 bg-ink"
-      >
-        <div
-          className="absolute inset-x-0 bottom-0 h-[2px] origin-center bg-accent"
-          style={{
-            transform: `scaleX(${isOpening ? 1 : progress / 100})`,
-            transition: "transform 120ms linear",
-          }}
-        />
-      </motion.div>
-
-      {/* Bottom shutter half */}
-      <motion.div
-        initial={{ y: "0%" }}
-        animate={{ y: isOpening ? "102%" : "0%" }}
-        transition={{ duration: 0.85, ease: SHUTTER_EASE }}
-        className="absolute inset-x-0 bottom-0 h-1/2 bg-ink"
-      >
-        <div
-          className="absolute inset-x-0 top-0 h-[2px] origin-center bg-primary"
-          style={{
-            transform: `scaleX(${isOpening ? 1 : progress / 100})`,
-            transition: "transform 120ms linear",
-          }}
-        />
-      </motion.div>
-
-      {/* Center aperture dial + monogram + counter */}
-      <motion.div
-        initial={{ opacity: 1, scale: 1 }}
-        animate={{
-          opacity: isOpening ? 0 : 1,
-          scale: isOpening ? 0.88 : 1,
-        }}
-        transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-7"
-      >
-        <div className="relative flex h-32 w-32 items-center justify-center">
-          <svg
-            viewBox="0 0 120 120"
-            className="absolute inset-0 h-full w-full -rotate-90"
-          >
-            <circle
-              cx="60"
-              cy="60"
-              r="52"
-              fill="none"
-              stroke="rgba(247, 246, 242, 0.12)"
-              strokeWidth="1.25"
-            />
-            <circle
-              cx="60"
-              cy="60"
-              r="52"
-              fill="none"
-              stroke="#c8743a"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeDasharray={ringCircumference}
-              strokeDashoffset={ringOffset}
-            />
-          </svg>
-
-          <div className="relative h-12 w-12">
-            <Image
-              src="/logo.png"
-              alt=""
-              fill
-              priority
-              sizes="48px"
-              className="object-contain mix-blend-screen grayscale contrast-[2] invert"
-            />
-          </div>
-        </div>
-
-        <span className="font-display text-[1.65rem] font-medium leading-none tabular-nums tracking-[0.06em] text-paper">
-          {String(progress).padStart(3, "0")}
+      {/* Top quiet row with native navy logo */}
+      <div className="flex items-center justify-between">
+        <span className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-muted">
+          Ahmed Ayoub
         </span>
-      </motion.div>
-    </div>
+        <Image
+          src="/logo.png"
+          alt=""
+          width={34}
+          height={34}
+          priority
+          className="h-8 w-8 object-contain mix-blend-multiply"
+        />
+      </div>
+
+      {/* Center sweeping cobalt progress bar */}
+      <div className="w-full">
+        <div className="relative h-[2px] w-full overflow-hidden bg-ink/10">
+          <div
+            className="h-full origin-left bg-primary"
+            style={{
+              transform: `scaleX(${progress / 100})`,
+              transition: "transform 80ms linear",
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Bottom monumental tabular counter */}
+      <div className="flex items-end justify-between gap-4">
+        <span className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-muted">
+          Portfolio · {new Date().getFullYear()}
+        </span>
+        <span className="font-display text-[clamp(4.2rem,14vw,11.5rem)] font-medium leading-[0.8] tabular-nums tracking-[-0.06em] text-ink">
+          {String(progress).padStart(2, "0")}
+          <span className="text-accent">%</span>
+        </span>
+      </div>
+    </motion.div>
   );
 }

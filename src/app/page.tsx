@@ -1,9 +1,9 @@
 import HelixRibbonHero from "@/components/ui/helix-ribbon-hero";
 import { ServicesStory } from "@/components/ServicesStory";
 import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer";
-import { CardTunnelSection } from "@/components/CardTunnelSection";
 import { HowIShip } from "@/components/HowIShip";
 import { ToolsWheelSection } from "@/components/ToolsWheelSection";
+import { CardTunnelSection } from "@/components/CardTunnelSection";
 import { ActivitySkyline } from "@/components/ActivitySkyline";
 import { getGithubContributions } from "@/lib/github";
 import { WritingStory } from "@/components/WritingStory";
@@ -22,9 +22,9 @@ export default async function Home() {
       />
       <ServicesStory />
       <SelectedWorkExplorer />
-      <CardTunnelSection />
       <HowIShip />
       <ToolsWheelSection />
+      <CardTunnelSection />
       <ActivitySkyline data={contributions ?? undefined} />
       <WritingStory />
       <CtaSection />

@@ -247,16 +247,7 @@ export function CapabilityRows() {
         </div>
 
         <div className="mt-14 md:mt-16">
-          <ArrowFillButton
-            btnText="See the work"
-            href="/projects"
-            bgColor="var(--color-paper)"
-            textColor="var(--color-primary)"
-            fillBgColor="var(--color-primary)"
-            fillTextColor="var(--color-paper)"
-            hoverFillBgColor="var(--color-primary)"
-            hoverFillTextColor="var(--color-paper)"
-          />
+          <ArrowFillButton btnText="See the work" href="/projects" />
         </div>
       </div>
     </section>

@@ -354,12 +354,6 @@ export function Nav() {
                 href="/#contact"
                 onClick={(event) => handleNavClick(event, "/#contact", "contact")}
                 tabIndex={open || !showChrome ? -1 : 0}
-                bgColor="var(--color-ink)"
-                textColor="var(--color-paper)"
-                fillBgColor="var(--color-accent)"
-                fillTextColor="var(--color-paper)"
-                hoverFillBgColor="var(--color-accent)"
-                hoverFillTextColor="var(--color-paper)"
                 className={`h-10 text-[0.875rem] ${CTA_NO_HOVER_BORDER}`}
               />
             </div>
@@ -668,12 +662,6 @@ export function Nav() {
                         onClick={(event) =>
                           handleNavClick(event, "/#contact", "contact")
                         }
-                        bgColor="var(--color-paper)"
-                        textColor="var(--color-ink)"
-                        fillBgColor="var(--color-accent)"
-                        fillTextColor="var(--color-paper)"
-                        hoverFillBgColor="var(--color-accent)"
-                        hoverFillTextColor="var(--color-paper)"
                         className={CTA_NO_HOVER_BORDER}
                       />
                     </div>

@@ -554,32 +554,8 @@ export function NavSculpture({ shape, onSelectShape }: NavSculptureProps) {
 
       const cx = width * 0.5;
       const cy = height * 0.5;
-      const unitScale = Math.min(width, height) * 0.34 * Math.max(0.01, tr.scale);
+      const unitScale = Math.min(width, height) * 0.36 * Math.max(0.01, tr.scale);
       const fov = 3.8;
-
-      // Quiet architectural drafting reticle behind sculpture
-      const ringR = Math.min(width, height) * 0.41;
-      ctx.save();
-      ctx.strokeStyle = "rgba(247, 246, 242, 0.075)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Tiny cardinal ticks
-      ctx.strokeStyle = "rgba(200, 116, 58, 0.35)";
-      const tick = 6;
-      ctx.beginPath();
-      ctx.moveTo(cx - ringR - tick, cy);
-      ctx.lineTo(cx - ringR + tick, cy);
-      ctx.moveTo(cx + ringR - tick, cy);
-      ctx.lineTo(cx + ringR + tick, cy);
-      ctx.moveTo(cx, cy - ringR - tick);
-      ctx.lineTo(cx, cy - ringR + tick);
-      ctx.moveTo(cx, cy + ringR - tick);
-      ctx.lineTo(cx, cy + ringR + tick);
-      ctx.stroke();
-      ctx.restore();
 
       const project = (v: Vec3): [number, number, number] => {
         const p = fov / (fov + v[2] + 0.35);
@@ -728,7 +704,7 @@ export function NavSculpture({ shape, onSelectShape }: NavSculptureProps) {
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerLeave}
-        className="relative h-[260px] w-full cursor-grab select-none active:cursor-grabbing lg:h-[320px] xl:h-[360px]"
+        className="relative h-[260px] w-full cursor-grab select-none active:cursor-grabbing lg:h-[340px] xl:h-[380px]"
       >
         <canvas
           ref={canvasRef}
@@ -736,31 +712,6 @@ export function NavSculpture({ shape, onSelectShape }: NavSculptureProps) {
           className="block h-full w-full"
         />
       </div>
-
-      {/* Bare editorial index strip — no pill boxes, no background */}
-      {onSelectShape && (
-        <div className="mt-1 flex items-center gap-4">
-          {SCULPTURE_ITEMS.map((item) => {
-            const active = item.id === shape;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectShape(item.id)}
-                aria-pressed={active}
-                aria-label={`Show ${item.label} sculpture`}
-                className={`cursor-pointer border-b pb-1 font-body text-[0.7rem] tabular-nums tracking-[0.08em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${
-                  active
-                    ? "border-accent text-accent"
-                    : "border-transparent text-paper/35 hover:text-paper/80"
-                }`}
-              >
-                {item.index}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

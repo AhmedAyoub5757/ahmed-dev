@@ -3,23 +3,20 @@
 import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 
-type CursorMode = "default" | "interactive" | "label";
-
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState(false);
-  const [mode, setMode] = useState<CursorMode>("default");
+  const [interactive, setInteractive] = useState(false);
   const [label, setLabel] = useState("");
 
   const rawX = useMotionValue(-100);
   const rawY = useMotionValue(-100);
 
-  // Tight inner dot + calm trailing outer ring
-  const dotX = useSpring(rawX, { stiffness: 900, damping: 45, mass: 0.25 });
-  const dotY = useSpring(rawY, { stiffness: 900, damping: 45, mass: 0.25 });
-  const ringX = useSpring(rawX, { stiffness: 280, damping: 30, mass: 0.55 });
-  const ringY = useSpring(rawY, { stiffness: 280, damping: 30, mass: 0.55 });
+  const coreX = useSpring(rawX, { stiffness: 950, damping: 46, mass: 0.22 });
+  const coreY = useSpring(rawY, { stiffness: 950, damping: 46, mass: 0.22 });
+  const frameX = useSpring(rawX, { stiffness: 360, damping: 32, mass: 0.45 });
+  const frameY = useSpring(rawY, { stiffness: 360, damping: 32, mass: 0.45 });
 
   useEffect(() => {
     const finePointer = window.matchMedia(
@@ -34,11 +31,11 @@ export function CustomCursor() {
     document.documentElement.classList.add("has-custom-cursor");
 
     const INTERACTIVE_SELECTOR =
-      "a, button, [role='button'], input, textarea, select, label";
+      "a, button, [role='button'], [role='tab'], input, textarea, select, label";
 
     const updateTarget = (target: EventTarget | null) => {
       if (!(target instanceof Element)) {
-        setMode("default");
+        setInteractive(false);
         setLabel("");
         return;
       }
@@ -47,19 +44,13 @@ export function CustomCursor() {
       if (labeled) {
         const text = labeled.getAttribute("data-cursor") ?? "";
         if (text) {
-          setMode("label");
+          setInteractive(true);
           setLabel(text);
           return;
         }
       }
 
-      if (target.closest(INTERACTIVE_SELECTOR)) {
-        setMode("interactive");
-        setLabel("");
-        return;
-      }
-
-      setMode("default");
+      setInteractive(Boolean(target.closest(INTERACTIVE_SELECTOR)));
       setLabel("");
     };
 
@@ -94,54 +85,70 @@ export function CustomCursor() {
 
   if (!enabled) return null;
 
-  const isLabel = mode === "label" && label.length > 0;
-  const isInteractive = mode === "interactive";
+  const hasLabel = label.length > 0;
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[1000] overflow-hidden"
     >
-      {/* Trailing ring / contextual label */}
+      {/* Trailing architectural diamond / corner-bracket frame or micro-tag */}
       <motion.div
-        className="fixed left-0 top-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-colors duration-300"
-        style={{ x: ringX, y: ringY }}
+        style={{ x: frameX, y: frameY }}
         animate={{
-          width: isLabel ? 78 : isInteractive ? 44 : 28,
-          height: isLabel ? 32 : isInteractive ? 44 : 28,
-          scale: pressed ? 0.86 : 1,
+          width: hasLabel ? "auto" : interactive ? 34 : 18,
+          height: hasLabel ? 26 : interactive ? 34 : 18,
+          rotate: hasLabel ? 0 : interactive ? 0 : 45,
+          scale: pressed ? 0.84 : 1,
           opacity: visible ? 1 : 0,
-          backgroundColor: isLabel
-            ? "var(--color-accent)"
-            : isInteractive
-              ? "rgba(200, 116, 58, 0.14)"
-              : "rgba(10, 14, 26, 0)",
-          borderColor: isLabel
-            ? "var(--color-accent)"
-            : isInteractive
-              ? "rgba(200, 116, 58, 0.72)"
-              : "rgba(200, 116, 58, 0.45)",
         }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed left-0 top-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center ${
+          hasLabel
+            ? "rounded-[4px] border border-paper/20 bg-ink px-2.5 shadow-[0_6px_20px_rgba(10,14,26,0.28)]"
+            : ""
+        }`}
       >
-        <motion.span
-          className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-paper"
-          animate={{ opacity: isLabel ? 1 : 0, scale: isLabel ? 1 : 0.8 }}
-          transition={{ duration: 0.18 }}
-        >
-          {label}
-        </motion.span>
+        {hasLabel ? (
+          <span className="whitespace-nowrap font-body text-[0.62rem] font-medium uppercase tracking-[0.14em] text-paper">
+            {label} <span className="text-accent">↗</span>
+          </span>
+        ) : (
+          <span className="relative block h-full w-full">
+            {/* Crisp four corner brackets */}
+            <span
+              className={`absolute left-0 top-0 h-2 w-2 border-l-[1.5px] border-t-[1.5px] transition-colors duration-200 ${
+                interactive ? "border-accent" : "border-accent/85"
+              }`}
+            />
+            <span
+              className={`absolute right-0 top-0 h-2 w-2 border-r-[1.5px] border-t-[1.5px] transition-colors duration-200 ${
+                interactive ? "border-accent" : "border-accent/85"
+              }`}
+            />
+            <span
+              className={`absolute bottom-0 left-0 h-2 w-2 border-b-[1.5px] border-l-[1.5px] transition-colors duration-200 ${
+                interactive ? "border-accent" : "border-accent/85"
+              }`}
+            />
+            <span
+              className={`absolute bottom-0 right-0 h-2 w-2 border-b-[1.5px] border-r-[1.5px] transition-colors duration-200 ${
+                interactive ? "border-accent" : "border-accent/85"
+              }`}
+            />
+          </span>
+        )}
       </motion.div>
 
-      {/* Precision inner dot */}
+      {/* Sharp center copper diamond point */}
       <motion.div
-        className="fixed left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
-        style={{ x: dotX, y: dotY }}
+        style={{ x: coreX, y: coreY }}
         animate={{
-          scale: isLabel ? 0 : pressed ? 0.65 : 1,
-          opacity: visible && !isLabel ? 1 : 0,
+          scale: hasLabel ? 0 : pressed ? 1.5 : 1,
+          opacity: visible && !hasLabel ? 1 : 0,
         }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
+        transition={{ duration: 0.16, ease: "easeOut" }}
+        className="fixed left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-accent shadow-[0_0_0_1px_rgba(247,246,242,0.75)]"
       />
     </div>
   );

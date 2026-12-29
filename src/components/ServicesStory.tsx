@@ -228,14 +228,7 @@ export function ServicesStory() {
           Coursera-certified ground.
         </Statement>
         <div className="mt-auto">
-          <ArrowFillButton
-            btnText="Browse all projects"
-            href="/projects"
-            bgColor="var(--color-paper)"
-            textColor="var(--color-ink)"
-            fillBgColor="var(--color-accent)"
-            fillTextColor="var(--color-paper)"
-          />
+          <ArrowFillButton btnText="Browse all projects" href="/projects" />
         </div>
       </FlowSection>
     </FlowArt>
