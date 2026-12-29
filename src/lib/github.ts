@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import type { ContributionDay } from "@/components/ui/contribution-skyline";
 
 const QUERY = `
@@ -18,6 +19,9 @@ const QUERY = `
 `;
 
 export async function getGithubContributions(username: string): Promise<ContributionDay[] | null> {
+  "use cache";
+  cacheLife("hours");
+
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
     console.warn("GITHUB_TOKEN not set — Activity section will fall back to placeholder data.");
@@ -38,7 +42,6 @@ export async function getGithubContributions(username: string): Promise<Contribu
       query: QUERY,
       variables: { login: username, from: from.toISOString(), to: to.toISOString() },
     }),
-    next: { revalidate: 3600 }, // refresh hourly, not on every visit
   });
 
   if (!res.ok) {
