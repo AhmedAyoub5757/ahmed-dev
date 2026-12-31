@@ -110,8 +110,8 @@ export function ToolsWheelSection() {
           items={items}
           interval={2.4}
           eyebrow="STACK"
-          title="Every tool in the stack."
-          subtitle="From frontend motion to full-stack platforms and infrastructure — the tools behind everything on this page."
+          title="Tools of the trade."
+          subtitle="Frontend motion, full-stack platforms, databases, and deployment — every tool behind the work on this page."
           markImage="/logo.png"
           background="var(--color-paper)"
           surface="var(--color-surface)"

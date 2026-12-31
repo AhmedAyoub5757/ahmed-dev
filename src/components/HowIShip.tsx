@@ -880,7 +880,7 @@ export function HowIShip() {
               width={svgSize.w}
               height={svgSize.h}
               viewBox={`0 0 ${svgSize.w} ${svgSize.h}`}
-              className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
+              className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible opacity-20 transition-opacity duration-300 md:opacity-100"
             >
               {/* Layer 1: Faint dashed pencil guide */}
               <path

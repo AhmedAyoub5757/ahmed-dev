@@ -397,7 +397,7 @@ function renderCardArt(kind: CardKind, note: string[]) {
 
 export function TuckPileFooter({
   headline = ["Good software doesn’t", "announce itself."],
-  intro = "Full-stack platforms, considered interfaces, and motion built to hold up under real traffic. Hover any sketch below — lift the note if you want to send a mail straight away.",
+  intro = "Full-stack platforms, clean APIs, and interfaces built to hold up under real traffic. Hover any sketch below — lift the note if you want to mail me directly.",
   note = ["Ahmed Ayoub", "Full-stack · PKT", "Lift me, there is", "a letter for you"],
   email = "ahmed42.dev@gmail.com",
   logoSrc = "/logo.png",

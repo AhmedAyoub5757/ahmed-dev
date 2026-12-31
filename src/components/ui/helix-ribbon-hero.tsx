@@ -26,6 +26,8 @@ export interface HelixRibbonHeroProps {
   height?: string
   /** Screen heights of scroll the story takes. */
   screens?: number
+  /** Screen heights on mobile (< 720px). */
+  mobileScreens?: number
   /** First line of the headline. */
   greeting?: string
   /** Second line, set under the first. */
@@ -124,7 +126,8 @@ export function autoProgress(ms: number) {
 }
 // #endregion
 const CSS = [
-  ".hrh-root{position:relative;width:100%;isolation:isolate}",
+  ".hrh-root{position:relative;width:100%;isolation:isolate;height:calc(var(--hrh-h) * var(--hrh-screens))}",
+  "@media (max-width:719px){.hrh-root{height:calc(var(--hrh-h) * var(--hrh-screens-mobile))}}",
   ".hrh-root img{max-width:none;display:block}",
   ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:var(--font-body),ui-sans-serif,system-ui,sans-serif}",
   ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}",
@@ -166,6 +169,7 @@ function prefersReduced() {
 export default function HelixRibbonHero({
   height = "100svh",
   screens = 5,
+  mobileScreens = 2.4,
   greeting = "Hey, I'm",
   name = "Ahmed",
   projects = DEFAULT_PROJECTS,
@@ -173,7 +177,7 @@ export default function HelixRibbonHero({
   links = DEFAULT_LINKS,
   cta,
   count = "( Selected work )",
-  bio = "Ahmed designs and builds interfaces, motion and digital products for people who want more than a template.",
+  bio = "Full-stack engineer crafting fast interfaces, resilient backends, and motion with intent.",
   scrollHint = "Scroll down",
   background = "var(--color-primary)",
   foreground = "var(--color-paper)",
@@ -574,7 +578,13 @@ cancelAnimationFrame(raf)
     <section
       ref={rootRef}
       className={"hrh-root" + (className ? " " + className : "")}
-      style={{ height: "calc(" + height + " * " + (screens + 1) + ")", ["--hrh-bg" as string]: background, ["--hrh-fg" as string]: foreground }}
+      style={{
+        ["--hrh-h" as string]: height,
+        ["--hrh-screens" as string]: screens + 1,
+        ["--hrh-screens-mobile" as string]: mobileScreens + 1,
+        ["--hrh-bg" as string]: background,
+        ["--hrh-fg" as string]: foreground,
+      }}
       aria-label={greeting + " " + name}
     >
       {fontHref && <link rel="stylesheet" href={fontHref} />}

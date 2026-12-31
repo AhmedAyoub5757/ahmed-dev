@@ -1,4 +1,5 @@
 import HelixRibbonHero from "@/components/ui/helix-ribbon-hero";
+import { MarqueeRibbonSection } from "@/components/MarqueeRibbonSection";
 import { ServicesStory } from "@/components/ServicesStory";
 import { SelectedWorkExplorer } from "@/components/SelectedWorkExplorer";
 import { HowIShip } from "@/components/HowIShip";
@@ -20,6 +21,7 @@ export default async function Home() {
         background="#e8ebf3"
         foreground="var(--color-ink)"
       />
+      <MarqueeRibbonSection />
       <ServicesStory />
       <SelectedWorkExplorer />
       <HowIShip />

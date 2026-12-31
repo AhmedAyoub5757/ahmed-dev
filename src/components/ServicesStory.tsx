@@ -69,14 +69,13 @@ export function ServicesStory() {
         aria-label="Intro"
         style={{ backgroundColor: "var(--color-ink)", color: "var(--color-paper)" }}
       >
-        <Eyebrow>01 — What I actually do</Eyebrow>
+        <Eyebrow>01 — What I do</Eyebrow>
         <Divider />
         <Headline lines={["CODE", "THAT", "SHIPS"]} />
         <Divider />
         <Statement>
-          Two years turning product briefs into interfaces people actually use —
-          React and Next.js up front, Laravel and Node underneath, motion stitched
-          through all of it.
+          React and Next.js up front, Laravel and Node underneath, motion built
+          into the structure — turning rough briefs into products that hold up.
         </Statement>
       </FlowSection>
 
@@ -222,10 +221,8 @@ export function ServicesStory() {
         <Headline lines={["SEE", "THE", "WORK"]} />
         <Divider />
         <Statement>
-          Eighteen of these are live right now, built across frontend motion,
-          full-stack platforms, PHP and Laravel, WordPress and systems work —
-          with forty-seven tools behind all of it, a fair share of them Meta and
-          Coursera-certified ground.
+          Eighteen live builds across frontend motion, full-stack platforms,
+          Laravel, WordPress, and systems work — backed by forty-seven tools.
         </Statement>
         <div className="mt-auto">
           <ArrowFillButton btnText="Browse all projects" href="/projects" />

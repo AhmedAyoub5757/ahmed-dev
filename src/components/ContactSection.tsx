@@ -200,12 +200,20 @@ export function ContactSection() {
               transition={{ duration: 0.75, ease: EASE }}
             >
               <p className="text-body text-muted">(Contact)</p>
-              <h2 className="mt-2 font-display text-[clamp(2.75rem,5.2vw,4.5rem)] font-medium leading-[0.94] tracking-[-0.04em] text-ink">
-                Send a brief.
-              </h2>
+              <div className="overflow-hidden">
+                <motion.h2
+                  initial={{ y: "100%" }}
+                  whileInView={{ y: "0%" }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.8, ease: EASE }}
+                  className="mt-2 font-display text-[clamp(2.75rem,5.2vw,4.5rem)] font-medium leading-[0.94] tracking-[-0.04em] text-ink"
+                >
+                  Send a brief.
+                </motion.h2>
+              </div>
               <p className="mt-4 max-w-sm text-body text-muted">
-                Share a few lines about scope, timing, or what you need built.
-                Replies go directly to your inbox.
+                Scope, timing, or a quick question — write directly and I&apos;ll
+                reply from my own inbox.
               </p>
             </motion.div>
 

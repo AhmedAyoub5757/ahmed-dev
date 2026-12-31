@@ -212,13 +212,13 @@ export function CardTunnelSection() {
           style={{ opacity: introOpacity }}
           aria-hidden={phase !== "opening"}
         >
-          <p className="card-tunnel__eyebrow">A collection in motion</p>
-          <h2>Ideas built<br />to leave a mark.</h2>
+          <p className="card-tunnel__eyebrow">Selected archive</p>
+          <h2>Built to<br />hold up.</h2>
           <p className="card-tunnel__intro-copy">
-            A closer look at digital places, products, and the details between.
+            Live platforms, motion experiments, and the details between.
           </p>
         </motion.div>
-        <a className="card-tunnel__skip" href="#activity">
+        <a className="card-tunnel__skip max-md:hidden" href="#activity">
           Skip this experience <ArrowUpRight size={14} aria-hidden="true" />
         </a>
 

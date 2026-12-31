@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import GlassFolder, {
   type ArtRecipe,
   type FolderFile,
 } from "@/components/ui/glass-folder-cards";
 import ArrowFillButton from "@/components/ui/arrow-fill-button";
 import { PROJECTS, type ProjectCategory } from "@/lib/projects";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 // On-brand art: every recipe draws from navy / rust / paper / ink only.
 const BRAND_RECIPES: ArtRecipe[] = [
@@ -102,9 +105,10 @@ function useFolderWidth() {
   useEffect(() => {
     const update = () => {
       const w = window.innerWidth;
-      if (w < 480) setWidth(220);
-      else if (w < 768) setWidth(260);
-      else if (w < 1024) setWidth(300);
+      if (w < 400) setWidth(148);
+      else if (w < 640) setWidth(172);
+      else if (w < 768) setWidth(240);
+      else if (w < 1024) setWidth(290);
       else setWidth(340);
     };
     update();
@@ -118,25 +122,38 @@ export function SelectedWorkExplorer() {
   const width = useFolderWidth();
 
   return (
-    <section id="project-archive" className="mx-auto w-full max-w-7xl px-6 py-24 md:px-10 md:py-32 lg:px-12">
-      <div className="mb-14 md:mb-20" data-aos="fade-up">
-        <p className="text-body text-muted">(Browse by discipline)</p>
-        <h2 className="mt-2 text-display font-display tracking-tight text-ink">
-          The project archive
-        </h2>
+    <section
+      id="project-archive"
+      className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 md:px-10 md:py-32 lg:px-12"
+    >
+      <div className="mb-12 md:mb-20">
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.6, ease: EASE }}
+          className="text-body text-muted"
+        >
+          (By discipline)
+        </motion.p>
+        <div className="overflow-hidden">
+          <motion.h2
+            initial={{ y: "100%" }}
+            whileInView={{ y: "0%" }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.8, delay: 0.06, ease: EASE }}
+            className="mt-2 font-display text-display tracking-tight text-ink"
+          >
+            Selected work
+          </motion.h2>
+        </div>
       </div>
 
-      <div className="grid grid-cols-12 items-end gap-x-6 gap-y-20 md:gap-x-8 xl:gap-x-10">
+      <div className="grid grid-cols-12 items-end gap-x-3 gap-y-12 sm:gap-x-6 md:gap-x-8 md:gap-y-20 xl:gap-x-10">
         {FOLDER_ORDER.map((folder, i) => {
           const projects = PROJECTS.filter(
             (p) => p.category === folder.category && p.featured,
           );
-          //   const files: FolderFile[] = projects.map((p) => ({
-          //     name: p.name,
-          //     meta: p.meta,
-          //     image: p.image,
-          //     href: `/projects/${p.slug}`,
-          //   }));
           const files: FolderFile[] = projects.map((p, idx) =>
             p.hasImage
               ? {
@@ -154,12 +171,16 @@ export function SelectedWorkExplorer() {
           );
 
           const position =
-            i === 3 ? "xl:col-start-3" : i === 4 ? "md:col-start-4 xl:col-start-7" : "";
+            i === 3
+              ? "xl:col-start-3"
+              : i === 4
+                ? "col-start-4 md:col-start-4 xl:col-start-7"
+                : "";
 
           return (
             <div
               key={folder.category}
-              className={`col-span-12 flex justify-center md:col-span-6 xl:col-span-4 ${position}`}
+              className={`col-span-6 flex justify-center md:col-span-6 xl:col-span-4 ${position}`}
             >
               <GlassFolder
                 label={folder.label}
@@ -170,14 +191,14 @@ export function SelectedWorkExplorer() {
                 action="none"
                 files={files}
                 width={width}
-                appearDelay={i * 120}
+                appearDelay={i * 100}
               />
             </div>
           );
         })}
       </div>
 
-      <div className="mt-16 flex justify-center md:mt-20">
+      <div className="mt-14 flex justify-center md:mt-20">
         <ArrowFillButton btnText="Browse all projects" href="/projects" />
       </div>
     </section>
