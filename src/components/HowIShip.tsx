@@ -793,24 +793,30 @@ export function HowIShip() {
     const beacon = beaconRef.current;
 
     if (mainPath) {
-      const total = mainPath.getTotalLength();
-      mainPath.style.strokeDasharray = `${total}`;
-      mainPath.style.strokeDashoffset = `${total * (1 - clamped)}`;
+      try {
+        const total = mainPath.getTotalLength();
+        if (Number.isFinite(total) && total > 0) {
+          mainPath.style.strokeDasharray = `${total}`;
+          mainPath.style.strokeDashoffset = `${total * (1 - clamped)}`;
 
-      if (glowPath) {
-        glowPath.style.strokeDasharray = `${total}`;
-        glowPath.style.strokeDashoffset = `${total * (1 - clamped)}`;
-      }
-      if (echoPath) {
-        echoPath.style.strokeDasharray = `${total}`;
-        echoPath.style.strokeDashoffset = `${total * (1 - echoClamped)}`;
-      }
-      if (beacon && total > 0) {
-        const pt = mainPath.getPointAtLength(total * clamped);
-        beacon.setAttribute(
-          "transform",
-          `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`,
-        );
+          if (glowPath) {
+            glowPath.style.strokeDasharray = `${total}`;
+            glowPath.style.strokeDashoffset = `${total * (1 - clamped)}`;
+          }
+          if (echoPath) {
+            echoPath.style.strokeDasharray = `${total}`;
+            echoPath.style.strokeDashoffset = `${total * (1 - echoClamped)}`;
+          }
+          if (beacon) {
+            const pt = mainPath.getPointAtLength(total * clamped);
+            beacon.setAttribute(
+              "transform",
+              `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`,
+            );
+          }
+        }
+      } catch {
+        // Ignore SVG measurement errors before layout settles
       }
     }
 

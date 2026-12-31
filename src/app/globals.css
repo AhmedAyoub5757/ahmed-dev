@@ -53,6 +53,7 @@ body {
   font-weight: var(--font-weight-regular);
   letter-spacing: -0.01em;
   line-height: 1.6;
+  overflow-x: clip;
 }
 
 #services,
@@ -174,10 +175,19 @@ body {
 .services-story__headline {
   width: 100%;
   max-width: none;
-  font-size: clamp(1rem, 4.7vw, 6.5rem);
-  letter-spacing: -0.055em;
-  line-height: 0.95;
-  white-space: nowrap;
+  font-size: clamp(2rem, 9vw, 3.25rem);
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+  white-space: normal;
+}
+
+@media (min-width: 768px) {
+  .services-story__headline {
+    font-size: clamp(1.5rem, 4.5vw, 6.2rem);
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+    white-space: nowrap;
+  }
 }
 
 .services-story__feature-label {

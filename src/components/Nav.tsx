@@ -450,7 +450,7 @@ export function Nav() {
               animate="open"
               exit="closed"
               style={{ transformOrigin: "top" }}
-              className="pointer-events-none fixed inset-x-0 top-0 z-[91] h-[82dvh] w-screen bg-accent"
+              className="pointer-events-none fixed inset-x-0 top-0 z-[91] h-[88dvh] bg-accent md:h-[82dvh]"
             />
 
             {/* Background wipe layer 2 (primary navy) */}
@@ -461,7 +461,7 @@ export function Nav() {
               animate="open"
               exit="closed"
               style={{ transformOrigin: "top" }}
-              className="pointer-events-none fixed inset-x-0 top-0 z-[92] h-[82dvh] w-screen bg-primary"
+              className="pointer-events-none fixed inset-x-0 top-0 z-[92] h-[88dvh] bg-primary md:h-[82dvh]"
             />
 
             {/* Main Drawer Surface */}
@@ -475,7 +475,7 @@ export function Nav() {
               animate="open"
               exit="closed"
               style={{ transformOrigin: "top" }}
-              className="pointer-events-auto fixed inset-x-0 top-0 z-[93] flex h-[82dvh] w-screen flex-col overflow-y-auto bg-ink text-paper shadow-[0_32px_90px_rgba(0,0,0,0.45)] lg:overflow-hidden"
+              className="no-scrollbar pointer-events-auto fixed inset-x-0 top-0 z-[93] flex h-[88dvh] flex-col overflow-y-auto overflow-x-hidden bg-ink text-paper shadow-[0_32px_90px_rgba(0,0,0,0.45)] md:h-[82dvh] lg:overflow-hidden"
             >
               {/* Subtle ambient navy glow */}
               <div
@@ -492,13 +492,13 @@ export function Nav() {
                 initial="closed"
                 animate="open"
                 exit="closed"
-                className="relative z-10 mx-auto flex w-full flex-1 flex-col justify-center px-[clamp(1.25rem,4vw,4.5rem)] pb-6 pt-20 md:pb-8 md:pt-22"
+                className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-[clamp(1.25rem,4vw,4.5rem)] pb-5 pt-20 md:justify-center md:pb-8 md:pt-22"
               >
                 {/* Thin top hairline separating chrome bar from drawer grid */}
-                <div className="mb-5 h-px w-full bg-paper/12 md:mb-6" />
+                <div className="mb-3 h-px w-full bg-paper/12 md:mb-6" />
 
                 {/* 3-Column Asymmetric Grid: ~45% / ~30% / ~25% */}
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[45fr_30fr_25fr] lg:items-center lg:gap-10 xl:gap-14">
+                <div className="grid grid-cols-1 gap-5 md:gap-8 lg:grid-cols-[45fr_30fr_25fr] lg:items-center lg:gap-10 xl:gap-14">
                   {/* Column 1 — Primary Section Index (~45%) */}
                   <div
                     onMouseLeave={() => setActiveIndex(null)}
@@ -544,7 +544,7 @@ export function Nav() {
                               onClick={(event) =>
                                 handleNavClick(event, item.href, item.sectionId)
                               }
-                              className={`group flex w-full items-baseline justify-between gap-4 py-2.5 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:py-3 ${
+                              className={`group flex w-full items-baseline justify-between gap-4 py-2 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent md:py-3 ${
                                 isDimmed ? "opacity-35" : "opacity-100"
                               }`}
                             >
@@ -558,7 +558,7 @@ export function Nav() {
                                 >
                                   {item.index}
                                 </span>
-                                <span className="font-display text-[clamp(1.45rem,2.65vw,2.75rem)] font-medium leading-[0.95] tracking-[-0.04em] text-paper transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
+                                <span className="font-display text-[clamp(1.35rem,2.65vw,2.75rem)] font-medium leading-[0.95] tracking-[-0.04em] text-paper transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
                                   {item.label}
                                 </span>
                               </span>
@@ -591,17 +591,17 @@ export function Nav() {
                   </div>
 
                   {/* Column 3 — Direct Actions (~25%) */}
-                  <div className="flex flex-col justify-center gap-6 border-t border-paper/12 pt-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+                  <div className="grid grid-cols-1 gap-4 border-t border-paper/12 pt-4 sm:grid-cols-2 lg:flex lg:flex-col lg:justify-center lg:gap-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
                     {/* Direct Email Action */}
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <p className="text-[0.68rem] font-medium uppercase tracking-[0.2em] text-paper/40">
                         Email
                       </p>
-                      <p className="break-all text-body text-paper">{EMAIL}</p>
+                      <p className="break-all text-[0.9rem] text-paper md:text-body">{EMAIL}</p>
                       <button
                         type="button"
                         onClick={handleCopyEmail}
-                        className="group inline-flex cursor-pointer items-center gap-2 text-[0.85rem] text-paper/70 transition-colors duration-300 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                        className="group inline-flex cursor-pointer items-center gap-2 text-[0.82rem] text-paper/70 transition-colors duration-300 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-[0.85rem]"
                       >
                         {copied ? (
                           <>
@@ -626,21 +626,21 @@ export function Nav() {
                     </div>
 
                     {/* External Links */}
-                    <div className="space-y-3 border-t border-paper/12 pt-6">
+                    <div className="space-y-2 border-t border-paper/12 pt-3 sm:border-t-0 sm:pt-0 lg:space-y-3 lg:border-t lg:pt-6">
                       <p className="text-[0.68rem] font-medium uppercase tracking-[0.2em] text-paper/40">
                         Links
                       </p>
-                      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                      <ul className="m-0 flex list-none flex-col gap-2 p-0 lg:gap-3">
                         {EXTERNAL_LINKS.map((link) => (
                           <li key={link.label}>
                             <a
                               href={link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="group flex items-baseline justify-between gap-3 text-body text-paper/80 transition-colors duration-300 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                              className="group flex items-baseline justify-between gap-3 text-[0.9rem] text-paper/80 transition-colors duration-300 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-body"
                             >
                               <span>{link.label}</span>
-                              <span className="inline-flex items-center gap-1 text-[0.8rem] text-paper/45 transition-colors duration-300 group-hover:text-accent">
+                              <span className="inline-flex items-center gap-1 text-[0.78rem] text-paper/45 transition-colors duration-300 group-hover:text-accent md:text-[0.8rem]">
                                 {link.handle}
                                 <ArrowUpRight
                                   aria-hidden="true"
@@ -655,7 +655,7 @@ export function Nav() {
                     </div>
 
                     {/* Primary Action */}
-                    <div className="border-t border-paper/12 pt-6">
+                    <div className="border-t border-paper/12 pt-3 sm:col-span-2 lg:pt-6">
                       <ArrowFillButton
                         btnText="Contact"
                         href="/#contact"

@@ -456,13 +456,20 @@ export default function ContributionSkyline({
   className = "",
 }: ContributionSkylineProps) {
   const endKey = endDate == null ? null : dayMs(endDate)
+  const [fallbackEnd, setFallbackEnd] = React.useState<number>(() => Date.UTC(2026, 11, 31))
+  React.useEffect(() => {
+    if (endKey == null && (!data || data.length === 0)) {
+      setFallbackEnd(dayMs(new Date()))
+    }
+  }, [endKey, data])
+
   const model = React.useMemo(() => {
     const dates = (data ?? []).map((d) => dayMs(d.date)).filter(Number.isFinite)
-    const end = endKey ?? (dates.length ? Math.max(...dates) : dayMs(new Date()))
+    const end = endKey ?? (dates.length ? Math.max(...dates) : fallbackEnd)
     const days = data ?? generateContributions(end, seed)
     const grid = buildGrid(days, end, weekStart)
     return { ...grid, stats: computeStats(grid.cells), months: monthLabels(grid.cells, grid.weeks, locale) }
-  }, [data, endKey, seed, weekStart, locale])
+  }, [data, endKey, fallbackEnd, seed, weekStart, locale])
 
   const [innerView, setInnerView] = React.useState<View>(defaultView)
   const view = viewProp ?? innerView
