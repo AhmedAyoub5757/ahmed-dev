@@ -12,7 +12,7 @@ function cx(...parts: Array<string | undefined | false | null>): string {
   return parts.filter(Boolean).join(" ");
 }
 
-const StoryModeContext = createContext<{ pinned: boolean }>({ pinned: true });
+const StoryModeContext = createContext<{ pinned: boolean }>({ pinned: false });
 
 export interface FlowSectionProps {
   className?: string;
@@ -81,7 +81,7 @@ const FlowArt: React.FC<FlowArtProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [pinned, setPinned] = useState(true);
+  const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -101,7 +101,14 @@ const FlowArt: React.FC<FlowArtProps> = ({
 
   useGSAP(
     () => {
-      if (!containerRef.current || reducedMotion || !pinned) return;
+      if (
+        !containerRef.current ||
+        reducedMotion ||
+        !pinned ||
+        !window.matchMedia("(min-width: 768px)").matches
+      ) {
+        return;
+      }
 
       const sections = Array.from(
         containerRef.current.querySelectorAll<HTMLElement>("[data-flow-section]"),
